@@ -158,7 +158,8 @@ body:has(.money-app) :is(.money-app,.money-overlay) :focus-visible:not([role="di
   border-radius:var(--r-pill); background:var(--surface-2) !important; box-shadow:var(--shadow);
   color:var(--accent-ink) !important; padding:var(--s2) var(--s4); display:inline-flex; align-items:center; flex-shrink:0;
 }
-.money-app :is(.btn-primary,.plusbtn,.cta,.log-btn,.sim-btn,#cloud-login button,#cloud-import,.money-sim-row > button) {
+.money-app :is(.btn-primary,.plusbtn,.cta,.log-btn,.sim-btn), .money-app .money-sim-row > button,
+.money-app #cloud-login button, .money-app #cloud-import {
   background:var(--accent) !important; color:var(--well) !important; font-weight:var(--bold);
   box-shadow:var(--shadow); border-radius:var(--r-control); font-size:var(--body);
 }

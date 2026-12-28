@@ -1,215 +1,453 @@
-/* 両配信版で共用する表示層。保存・計算には依存しない。 */
+/* やりくり Design System 1.0 | DESIGN_SYSTEM.md
+   Pages・/money・入力シート共通。推し活ダッシュボードには適用しない。 */
 .money-app, body:has(.money-app) {
-  --bg: #0b0d0c; --surface: #131715; --surface-2: #1c221f;
-  --ink: #f2f5f3; --sub: #b4bdb8; --muted: #9aa69f;
-  --line: rgba(255,255,255,.09); --accent: #88cfc2; --accent-ink: #a1dbcf;
-  --accent-soft: rgba(136,207,194,.1); --safe: #a0cfaf;
-  --warn: #e3c080; --warn-soft: rgba(227,192,128,.10);
-  --danger: #ed9a94; --danger-soft: rgba(237,154,148,.10);
-  --shadow: none; --overlay: rgba(0,0,0,.62);
-  --money-font: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Hiragino Sans", Arial, sans-serif;
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 20px; --s6: 24px; --s8: 32px;
+  --compact: .75rem; --caption: .8125rem; --body: .9375rem; --field: 1rem; --heading: 1.0625rem;
+  --title: clamp(1.375rem, 6.6vw, 1.75rem); --sum: 1.75rem;
+  --display: clamp(2.25rem, 12vw, 3.5rem);
+  --book: 500; --strong: 600; --bold: 700;
+  --r-control: 14px; --r-panel: 20px; --r-feature: 26px; --r-pill: 999px;
+  --bg: #0d110f; --surface: #1a201d; --surface-2: #28312d; --well: #111714;
+  --glass: #222d28; --sheet: #202824; --overlay: rgb(3 7 5 / 68%);
+  --ink: #f6f8f4; --sub: #c8d1cc; --muted: #a7b5ad;
+  --accent: #8adaba; --accent-ink: #a0e5c9; --safe: #a5e7c4;
+  --accent-soft: rgb(119 210 173 / 13%); --warn: #f7cd89; --warn-soft: rgb(249 189 95 / 12%);
+  --danger: #ffa59d; --danger-soft: rgb(255 136 124 / 12%);
+  --line: rgb(224 246 233 / 12%); --edge: rgb(228 251 240 / 17%); --track: #36443e;
+  --rim: inset 0 1px 0 rgb(240 255 245 / 9%);
+  --shadow: var(--rim), 0 2px 4px rgb(0 0 0 / 14%);
+  --raised: inset 0 1px 0 var(--edge), 0 2px 4px rgb(0 0 0 / 16%), 0 10px 24px rgb(0 0 0 / 18%);
+  --floating: var(--rim), 0 4px 16px rgb(0 0 0 / 28%);
+  --press: 90ms; --move: 180ms; --reveal: 260ms; --ease: cubic-bezier(.2,.75,.22,1);
+  --target: 44px; --column: 640px; --gutter: var(--s4); --inset: var(--s5);
+  --safe-top: env(safe-area-inset-top,0px); --safe-bottom: env(safe-area-inset-bottom,0px);
+  --dock-gap: calc(100px + var(--safe-bottom));
+  --money-font: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, "Hiragino Sans", "Noto Sans JP", sans-serif;
   color-scheme: dark; color: var(--ink); background: var(--bg);
-  font-family: var(--money-font); font-size: 16px; line-height: 1.6;
-  font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased;
+  font: 400 1rem/1.5 var(--money-font); font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased; -webkit-text-size-adjust: 100%;
 }
-body:has(.money-app) .app-shell, body:has(.money-app) .app-main { background: var(--bg) !important; }
-body:has(.money-app) .app-main { max-width: 600px; padding-bottom: 0; }
-body:has(.money-app) main > .money-app { animation: none; }
-.money-app { min-height: 100dvh; }
-.money-app .app, .money-app.money-next {
-  max-width: 600px; margin: 0 auto;
-  padding: calc(16px + env(safe-area-inset-top)) 20px calc(108px + env(safe-area-inset-bottom));
+body.money-app, body:has(.money-app) .app-shell {
+  background: radial-gradient(ellipse 620px 420px at 50% -140px,#21342a,transparent), var(--bg) !important;
 }
-.money-app.money-next { padding-left: 4px; padding-right: 4px; }
-.money-app .head, .money-app .money-header {
-  display: flex; align-items: center; justify-content: space-between; gap: 12px;
-  padding: 12px 2px 26px;
+.money-app { min-height: 100dvh; overflow-wrap: anywhere; }
+body.money-app :where(p,h2,h3) { margin:0; }
+body:has(.money-app) .app-main { max-width: var(--column); padding: 0; background: none !important; }
+body:has(.money-app) main > .money-app { animation: none; background: transparent; }
+.money-app .app, .money-app.money-next, .money-app #cloud-shell {
+  max-width: var(--column); margin: auto;
+  padding: calc(var(--s4) + var(--safe-top)) max(var(--gutter),env(safe-area-inset-right))
+    var(--dock-gap) max(var(--gutter),env(safe-area-inset-left));
 }
-.money-app .money-header { padding-left: 16px; padding-right: 16px; }
-.money-app .head > div, .money-app .money-header > div { min-width: 0; }
-.money-app h1, .money-app .head h1 { font-size: 25px; font-weight: 650; letter-spacing: -.04em; line-height: 1.4; }
-.money-app .eyebrow, .money-app .money-header .uppercase { font-size: 12px; letter-spacing: .16em; color: var(--muted); margin-bottom: 5px; }
-.money-app .card { background: var(--surface); border: 0; border-radius: 26px; box-shadow: none; padding: 22px; margin-bottom: 16px; }
-.money-app .card:active, .money-app .card-hover:hover { transform: none; box-shadow: none; }
-.money-app a.card, .money-app [data-nav].card { transition: background .18s ease, transform .18s ease; }
-.money-app a.card:active, .money-app [data-nav].card:active { background: var(--surface-2); transform: scale(.992); }
-.money-app .card-title, .money-app .field-label { font-size: 14px; font-weight: 600; color: var(--sub); text-transform: none; letter-spacing: 0; }
-.money-app .card-head, .money-app .bud-card-head { gap: 12px; }
+.money-app .app { padding-bottom: 0; }
+.money-app.money-next .min-h-screen { min-height: 0; }
+.money-next :is(.money-content, .step-flow, .months) { padding-inline: 0; }
+.money-app :is(.head,.money-header) {
+  padding: var(--s1) var(--s1) var(--s5); display: flex; align-items: center;
+  justify-content: space-between; column-gap: var(--s2); flex-wrap: wrap;
+}
+.money-app :is(.head,.money-header) > div { min-width: 0; }
+.money-app h1, .money-app .head h1 {
+  font-size: var(--title); font-weight: var(--bold); letter-spacing: -.035em; line-height: 1.35; margin: 0;
+}
+.money-app :is(.head,.money-header):has(.back) { align-items: end; padding-top: 0; }
+.money-app .goal-title h1 { font-size:clamp(1.125rem,5.35vw,1.5rem); }
+.money-app .back { color: var(--sub); margin: -8px 0 0; }
+.money-app .eyebrow { font-size: var(--caption); color: var(--sub); }
+.money-app .card, .money-app .settings-group:not(:has(.empty)), .money-app .step-flow {
+  border-radius: var(--r-panel); padding: var(--inset); margin: 0 0 var(--s4);
+  border: 0; background: var(--surface); box-shadow: var(--shadow); min-width: 0;
+}
+.money-app .card:active, .money-app .card-hover:hover { transform: none; }
+.money-app :is(.card-title,.step-label,.purchase .field-label), .money-app .money-content .section-title {
+  font-size: var(--heading); color: var(--ink) !important; letter-spacing: -.015em;
+  font-weight: var(--strong); text-transform: none;
+}
+.money-app :is(.card-head,.bud-card-head,.rm-mini-head,.step-head) { gap: var(--s2); flex-wrap: wrap; }
+.money-app .field-label, body:has(.money-app) .money-overlay label {
+  display: block; font-size: var(--body); color: var(--sub); font-weight: var(--book); margin-bottom: var(--s2);
+}
 .money-app .serif-num, body:has(.money-app) .font-serif-num {
-  font-family: var(--money-font); font-style: normal; font-weight: 600;
-  font-variant-numeric: tabular-nums; letter-spacing: -.045em;
+  font-family: var(--money-font); font-style: normal; line-height: 1.25; font-weight: var(--strong);
+  font-variant-numeric: tabular-nums; letter-spacing: -.035em; overflow-wrap: anywhere;
 }
-.money-app .hero, .money-app .hero.is-safe, .money-app .hero.is-warn,
-.money-app .hero.is-tight, .money-app .hero.is-short, .money-app .money-hero {
-  position: relative; text-align: left; padding: 26px 24px 22px;
-  background: linear-gradient(135deg, #1c2925, #151b18 65%); border: 1px solid var(--line);
-  border-radius: 30px;
+.money-icon { display: inline-block; width: var(--s5); height: var(--s5); flex-shrink: 0; vertical-align: -.22em; }
+
+/* 視線を集める織り模様は主残高とログイン見出しだけに限定する。 */
+.money-app :is(.hero,.money-hero).card, .money-app .gate-header {
+  position: relative; isolation: isolate; overflow: hidden; text-align: left;
+  border-radius: var(--r-feature); padding: var(--s6) var(--inset) var(--s4);
+  background: linear-gradient(153deg,#214e40 0,#17372f 36%,#192622 68%,#19211e);
+  box-shadow: inset 0 0 0 1px var(--line),var(--raised);
 }
-.money-app .hero-label, .money-app .money-hero-label { font-size: 14px; font-weight: 500; letter-spacing: .025em; color: var(--sub); }
-.money-app .hero-amount, .money-app .hero .hero-amount, .money-app .money-hero-amount {
-  font-size: clamp(28px, 10.8vw, 52px); font-weight: 600; line-height: 1.25;
-  color: var(--ink) !important; white-space: nowrap; margin-top: 8px; letter-spacing: -.055em;
+.money-app :is(.hero,.money-hero,.gate-header)::before {
+  content:""; position:absolute; inset:0 0 auto auto; width:72%; height:184px; pointer-events:none; z-index:-1;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 210' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='m' x1='.35' x2='.8' y1='1' y2='0'%3E%3Cstop stop-color='%23133128'/%3E%3Cstop offset='.5' stop-color='%233c8a6c'/%3E%3Cstop offset='1' stop-color='%239cdab3'/%3E%3C/linearGradient%3E%3Cpath id='l' d='M0 160 C160 215 195 47 340 24'/%3E%3Cg id='f' stroke='%23c0f3dc' fill='none' opacity='.42' stroke-width='.65'%3E%3Cuse href='%23l'/%3E%3Cuse href='%23l' y='4'/%3E%3Cuse href='%23l' y='8'/%3E%3Cuse href='%23l' y='12'/%3E%3C/g%3E%3C/defs%3E%3Cpath fill='url(%23m)' opacity='.58' d='M40 150C218 87 216 -45 350 -35V210H40Z'/%3E%3Cpath d='M0 160C160 215 195 47 340 24V210H0Z' fill='url(%23m)'/%3E%3Cuse href='%23f'/%3E%3Cuse href='%23f' y='16'/%3E%3Cuse href='%23f' y='32'/%3E%3Cuse href='%23f' y='48'/%3E%3Cuse href='%23f' y='64'/%3E%3Cpath d='M80 210Q260 87 340 124V210Z' fill='%2312352e' opacity='.58'/%3E%3C/svg%3E") right top/100% 100% no-repeat;
+  mask-image: radial-gradient(ellipse at 100% 30%,black 0,transparent 71%);
+  -webkit-mask-image: radial-gradient(ellipse at 100% 30%,black 0,transparent 71%);
 }
+.money-app .hero-top, .money-app .goal-head { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:var(--s2); }
+.money-app .hero-label { margin:0; font-size: var(--field); font-weight:var(--strong); letter-spacing:.02em; color:var(--ink); }
+.money-app .status-pill, .money-app .rm-pace {
+  padding: var(--s1) var(--s3); border-radius:var(--r-pill); font-size: var(--caption); font-weight: var(--strong);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.money-app .status-pill { margin: 0; background: rgb(8 29 23 / 82%) !important; }
+.money-app .pill-safe { color:var(--safe); }
+.money-app :is(.hero-amount,.money-hero-amount).amount {
+  font-size: var(--display); font-weight:var(--strong); color:var(--ink); margin:var(--s2) 0 0;
+  line-height:1.15; letter-spacing:-.045em; text-shadow:0 1px 4px rgb(10 24 18 / 24%);
+}
+.money-app .amount::first-letter { font-size:.77em; }
+.money-app :is(.hero-amount,.money-hero-amount).amount.long { font-size:clamp(1.625rem,8.4vw,2.875rem); }
+.money-app :is(.hero-amount,.money-hero-amount).amount.extra-long { font-size:clamp(1.125rem,5.4vw,2rem); }
 .money-app .payday-chip, .money-app .money-payday a {
-  display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: flex-start;
-  min-height: 44px; font-size: 12px; background: transparent !important; border: 0 !important;
-  color: var(--sub); padding: 0; margin: 0 0 10px; gap: 5px;
+  display:inline-flex; flex-wrap:wrap; align-items:center; justify-content:flex-start;
+  font-size:var(--caption); font-weight:var(--book); padding:0; margin:0; gap:var(--s1);
+  border:none !important; background:transparent !important; color:#d3e5dc !important;
 }
-.money-app .status-pill { margin-top: 13px; font-size: 13px; padding: 5px 11px; }
-.money-app .pill-safe { color: var(--safe); }
-.money-app .breakdown, .money-app .money-hero-details { margin-top: 24px; padding-top: 17px; gap: 9px; }
-.money-app .breakdown-row { font-size: 13px; gap: 12px; align-items: baseline; }
-.money-app .breakdown-row .v { white-space: nowrap; }
-.money-app .legend { justify-content: flex-start; gap: 5px 12px; font-size: 12px; margin-top: 19px; }
-.money-app .hero-hint, .money-app .shortage { font-size: 13px; }
-.money-app .sim-row, .money-app .money-sim-row {
-  display: flex; align-items: stretch; gap: 4px; padding: 5px;
-  border-radius: 18px; background: var(--surface-2); border: 1px solid var(--line); margin-top: 12px;
+.money-app .money-payday { margin:0; }
+.money-app :is(.payday-chip,.money-payday) .money-icon { width:16px; height:16px; margin-right:var(--s1); }
+.money-app :is(.payday-chip,.money-payday a)::after { content:"›"; font-size:var(--heading); margin-left:var(--s1); }
+.money-app :is(.breakdown,.money-hero-details) {
+  margin:var(--s2) 0 0; padding:var(--s4) 0 0; border-top:1px solid var(--edge); display:grid; gap:var(--s2);
 }
-.money-app .sim-row .input, .money-app .money-sim-row .input { border: 0; background: transparent; box-shadow: none; }
-.money-app .sim-btn, .money-app .money-sim-row > button {
-  min-width: 64px; padding: 0 16px; border-radius: 13px;
-  background: var(--accent-soft) !important; color: var(--accent-ink) !important;
+.money-app :is(.breakdown-row,.money-hero-details > div,.bud-line,.forecast p,.totals-line,.alloc-line,.totals-row,.cat-used) {
+  display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:var(--s1) var(--s2);
+  margin:0; font-size:var(--body); color:var(--sub);
 }
-.money-app .sim-result, .money-app .money-sim-result { border: 0 !important; background: var(--surface-2); border-radius: 18px; padding: 18px; margin-top: 14px; text-align: left; }
-.money-app .sim-amount { font-size: 32px; }
-.money-app .sim-verdict { border-radius: 10px; font-size: 13px; }
-.money-app .input, body:has(.money-app) .input {
-  min-height: 48px; background: var(--surface-2); color: var(--ink);
-  border: 1px solid var(--line); border-radius: 14px; font-size: 16px !important;
-  font-family: var(--money-font); box-shadow: none; max-width: 100%;
+.money-app :is(.breakdown-row,.money-hero-details > div,.bud-line,.forecast p,.totals-line,.alloc-line,.cat-used) > :last-child {
+  color:var(--ink); font-weight:var(--strong); margin-left:auto;
 }
-.money-app :is(button, a, input, select, textarea, [role="button"]):focus-visible,
-body:has(.money-app) [role="dialog"] :focus-visible {
-  outline: 2px solid var(--accent-ink) !important; outline-offset: 3px; box-shadow: none;
+.money-app .breakdown-row :is(.v,.k) { font-size:inherit; }
+.money-app .legend {
+  display:grid; grid-template-columns:repeat(3,1fr); gap:var(--s1); color:var(--sub);
+  font-size:var(--compact); margin-top:var(--s4); padding-top:var(--s3); border-top:1px solid var(--line);
 }
-.money-app button, .money-app a, body:has(.money-app) [role="dialog"] button { touch-action: manipulation; }
-.money-app button, .money-app a:not(.card), body:has(.money-app) [role="dialog"] button {
-  min-height: 44px; min-width: 44px;
+.money-app .legend > span { display:block; text-align:center; }
+.money-app .legend i { width:6px; height:6px; background:currentColor; display:inline-block; border-radius:50%; margin:0 4px 2px 0; }
+.money-app .legend span span { display:block; color:var(--muted); }
+.money-app :is(.hero-hint,.shortage) { font-size:var(--caption); margin-top:var(--s2); color:var(--sub); }
+.money-app .shortage { color:var(--danger); border-radius:var(--r-control); }
+
+/* 入力面を一段沈め、実行ボタンと区別する。 */
+.money-app :is(button,a), body:has(.money-app) .money-overlay button {
+  touch-action:manipulation; min-height:var(--target); min-width:var(--target);
+  transition: transform var(--press) var(--ease), background-color var(--move), color var(--move);
 }
-.money-app .chipbtn, .money-app .textlink, .money-app .rowbtn, .money-app .back { font-size: 13px; }
-.money-app .chipbtn { background: var(--surface-2); color: var(--sub); padding: 10px 14px; white-space: normal; flex-shrink: 0; }
-.money-app .btn-primary, .money-app .plusbtn, .money-app .empty .cta {
-  background: var(--accent); color: var(--bg); box-shadow: none; font-weight: 650;
+.money-app :is(button,a,[role="link"]):not(:disabled):active, body:has(.money-app) .money-overlay button:not(:disabled):active {
+  transform: scale(.975); filter:brightness(1.12);
 }
-.money-app .btn-danger { background: var(--danger); color: var(--bg); }
-.money-app .btn-primary:disabled, .money-app .sim-btn:disabled { opacity: .5; }
-.money-app .setting-row { border-radius: 20px; }
-.money-app .setting-name, .money-app .cost-name, .money-app .acc-name { font-size: 15px; }
-.money-app .cost-list li:last-child, .money-app .acc-item:last-child { border-bottom: 0; }
-.money-app .cost-day, .money-app .cost-status, .money-app .setting-sub, .money-app .toggle-label,
-.money-app .formula, .money-app .footnote, .money-app .cost-diff, .money-app .hist-meta,
-.money-app .hist-sub, .money-app .cost-tag, .money-app .seg-hint { font-size: 12px; }
-.money-app .cost-actual-btn, .money-app .rowbtn, .money-app .tl-edit, .money-app .cat-edit { min-width: 44px; min-height: 44px; }
-.money-app .acc-toggle { padding: 10px 0; }
-.money-app .toggle-track { background: #3e4943; }
-.money-app .cost-row[aria-pressed="true"] .checkmark { color: var(--bg); }
-.money-app .daybadge { background: var(--surface-2); color: var(--sub); }
-.money-app .daybadge span { font-size: 12px; }
-.money-app .bud-line { font-size: 13px; padding: 6px 0; }
-.money-app .bud-line .k, .money-app .bud-line .v { font-size: 13px; }
-.money-app .bud-living, .money-app .money-living { display: flex; flex-wrap: wrap; gap: 6px 12px; padding-top: 18px; margin-top: 14px; }
-.money-app .bud-living .v, .money-app .money-living .font-serif-num { font-size: 30px; color: var(--ink); }
-.money-app .bud-cats { padding-top: 10px; }
-.money-app .bud-cats span, .money-app .bud-more { font-size: 12px; }
-.money-app .budget-bars { margin: 14px 0 16px; display: grid; gap: 8px; }
-.money-app .budget-bar-row { display: grid; grid-template-columns: 58px minmax(0,1fr); align-items: center; gap: 12px; color: var(--sub); font-size: 12px; }
-.money-app .budget-bar-track { height: 5px; border-radius: 5px; background: var(--surface-2); overflow: hidden; }
-.money-app .budget-bar-fill { display: block; height: 100%; background: #879a91; border-radius: inherit; animation: money-progress .3s ease-out; }
-.money-app .budget-bar-row:last-child .budget-bar-fill { background: var(--accent); }
-.money-app .rm-hero, .money-app .money-goal-hero { background: var(--surface) !important; text-align: left; }
-.money-app .rm-when { color: var(--accent-ink); font-size: 14px; margin-top: 12px; }
-.money-app .rm-target { font-size: clamp(28px,9vw,44px); margin-top: 6px; }
-.money-app .rm-bar, .money-app .rm-mini-bar { height: 7px; border-radius: 10px; margin-top: 24px; }
-.money-app .rm-bar i, .money-app .rm-mini-bar i { animation: money-progress .3s ease-out; }
-.money-app .rm-cell { text-align: left; background: var(--surface-2); padding: 16px 12px; }
-.money-app .rm-cell .k, .money-app .rm-pct, .money-app .tl-when, .money-app .tl-name, .money-app .tl-after, .money-app .rm-name { font-size: 12px; }
-.money-app .rm-cell .v { font-size: clamp(15px,4.5vw,22px); }
-.money-app .rm-pace { border-radius: 12px; }
-.money-app .rm-pace.unset { background: var(--surface-2); color: var(--sub); }
-.money-app .rm-note { font-size: 12px; color: var(--sub); margin: 8px 0 0; overflow-wrap: anywhere; }
-.money-app .tl-row.is-event .tl-dot { background: var(--surface-2); border-color: var(--muted); }
-.money-app .tl-row.is-event .tl-amount { color: var(--sub); }
-.money-app .tl-body { padding-bottom: 24px; }
-.money-app .tl-row.is-current .tl-body { padding: 16px; margin-bottom: 24px; background: var(--surface-2); }
-.money-app .tl-row.is-current .tl-dot { box-shadow: none; }
-.money-app .step-no { background: var(--surface-2); color: var(--sub); width: 28px; height: 28px; font-size: 13px; }
-.money-app .step-label { font-size: 15px; }
-.money-app .living-hero { background: var(--surface-2); text-align: left; padding: 20px; }
-.money-app .living-hero .v { color: var(--ink); }
-.money-app .living-hero.is-neg .v { color: var(--danger); }
-.money-app .meter, .money-app [role="img"] { border-radius: 8px; }
+.money-app .input, #cloud-shell input, body:has(.money-app) .money-overlay .input {
+  min-width:0; max-width:100%; min-height:48px; background:var(--well); color:var(--ink);
+  border:1px solid var(--edge); border-radius:var(--r-control); font:var(--book) var(--field)/1.4 var(--money-font);
+  font-variant-numeric: tabular-nums; box-shadow:inset 0 2px 4px rgb(0 0 0 / 15%);
+  scroll-margin:var(--s4) 0 var(--dock-gap); transition:border-color var(--press);
+}
+body:has(.money-app) input::placeholder { color:var(--muted); opacity:1; }
+.money-app select.input, body:has(.money-app) .money-overlay select.input {
+  appearance:none; padding-right:40px; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Cpath d='m3 6 5 5 5-5' stroke='%23a7b5ad' fill='none' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-position:right 16px center; background-repeat:no-repeat;
+}
+body:has(.money-app) :is(.money-app,.money-overlay) :focus-visible:not([role="dialog"]), body.money-app :focus-visible:not([role="dialog"]) {
+  outline: 2px solid var(--accent-ink) !important; outline-offset: 2px;
+}
+.money-app [role="dialog"]:focus { outline:none; }
+.money-app :is(.chipbtn,.textlink,.rowbtn,.back,.bud-more,.cost-actual-btn) { font-size:var(--caption); }
+.money-app .chipbtn, .money-app .money-header > :is(a,button):not(.plusbtn) {
+  border-radius:var(--r-pill); background:var(--surface-2) !important; box-shadow:var(--shadow);
+  color:var(--accent-ink) !important; padding:var(--s2) var(--s4); display:inline-flex; align-items:center; flex-shrink:0;
+}
+.money-app :is(.btn-primary,.plusbtn,.cta,.log-btn,.sim-btn,#cloud-login button,#cloud-import,.money-sim-row > button) {
+  background:var(--accent) !important; color:var(--well) !important; font-weight:var(--bold);
+  box-shadow:var(--shadow); border-radius:var(--r-control); font-size:var(--body);
+}
+.money-app .plusbtn { width:auto; font-size:var(--caption); padding-inline:var(--s4); border-radius:var(--r-pill); }
+.money-app .btn-danger { background:var(--danger) !important; }
+.money-app .btn-ghost { color:var(--ink); background:var(--surface-2); }
+.money-app :is(.btn-primary,.sim-btn,.money-sim-row > button):disabled {
+  background:var(--track) !important; color:var(--sub) !important; box-shadow:none; opacity:1;
+}
+.money-app .purchase { padding:var(--s2) var(--s1) var(--s6); }
+.money-app :is(.sim-row,.money-sim-row) {
+  display:flex; align-items:stretch; gap:var(--s1); padding:var(--s1);
+  background:var(--surface); border:1px solid var(--edge); border-radius:var(--r-panel); box-shadow:var(--shadow);
+}
+.money-app :is(.sim-row,.money-sim-row) .input { background:none; box-shadow:none; border:none; text-align:left; }
+.money-app :is(.sim-btn,.money-sim-row > button) { min-width:72px; padding:0 var(--s4); }
+.money-app :is(.sim-result,.money-sim-result) {
+  padding:var(--s4); background:var(--surface); margin-top:var(--s2); border:0 !important;
+  border-radius:var(--r-control); text-align:left; animation:money-enter var(--move) var(--ease);
+}
+.money-app .sim-amount { font-size:var(--sum); }
+.money-app .sim-verdict { border-radius:var(--r-control); font-size:var(--caption); }
+.money-app :is(.budget-bars,.forecast,.chart) { display:grid; gap:var(--s2); margin:var(--s4) 0; }
+.money-app .budget-bar-row {
+  display:grid; grid-template-columns:4.5em minmax(0,1fr); gap:var(--s3); align-items:center;
+  color:var(--sub); font-size:var(--caption);
+}
+.money-app :is(.budget-bar-track,.meter,.rm-bar,.rm-mini-bar), .money-next [role="img"]:not(.budget-bars) {
+  height:8px; background:var(--track) !important; box-shadow:inset 0 1px 3px rgb(0 0 0 / 23%);
+  border-radius:var(--r-pill); overflow:hidden;
+}
+.money-app :is(.budget-bar-fill,.meter i,.rm-bar i,.rm-mini-bar i), .money-next [role="img"]:not(.budget-bars) > div {
+  display:block; height:100%; border-radius:inherit; background:var(--accent);
+  box-shadow:inset 0 1px 1px rgb(255 255 255 / 18%); transform-origin:left;
+  animation:money-progress var(--reveal) var(--ease); transition:width var(--move);
+}
+.money-app .budget-bar-row:not(:last-child) .budget-bar-fill, .money-app .chart-row:not(.is-current) .meter i { background:#91aaa0; }
+.money-app .meter.over i { background:var(--danger); }
+.money-app .bud-line { padding-block:var(--s1); }
+.money-app .bud-line :is(.k,.v) { font-size:var(--caption); }
+.money-app :is(.bud-living,.money-living) { display:flex; flex-wrap:wrap; gap:var(--s2); padding-top:var(--s4); margin-top:var(--s3); }
+.money-app .bud-living .v, .money-app .money-living .font-serif-num { font-size:var(--sum); }
+.money-app :is(.bud-cats span,.rm-mini-row .k,.rm-mini-row .v) { font-size:var(--caption); }
+.money-app .bud-cats .money-icon { width:16px;height:16px; }
+.money-app :is(.rm-mini-row,.bud-cats,.tl-top) { flex-wrap:wrap; gap:var(--s2); }
+
+/* 口座・予算の手順・設定は、関連する行をひとつの面にまとめる。 */
+.money-app :is(.acc-item,.cat-block,.review-line) { padding-block:var(--s4); }
+.money-app .acc-item:first-child { padding-top:0; }
+.money-app :is(.setting-name,.cost-name,.acc-name,.cat-name,.tl-name,.auto-name) {
+  color:var(--ink); font-size:var(--body); white-space:normal; overflow-wrap:anywhere; min-width:0; text-overflow:clip;
+}
+.money-app .acc-head { flex-wrap:wrap; }
+.money-app .acc-icon { color:var(--accent); }
+.money-app .acc-input { font-size:var(--heading); font-weight:var(--strong); }
+.money-app .formula { margin-top:var(--s2); }
+.money-app .acc-item:last-of-type { border-bottom:none; }
+.money-app .totals-block { border:0; }
+
+.money-app .money-wrap input::placeholder { font-weight:400; }
+.money-app .acc-toggle { padding-block:var(--s2); }
+.money-app .toggle-track { background:#54625b; }
+.money-app .cost-row[aria-pressed="true"] .checkmark { color:var(--well); }
+.money-app .checkmark { border-color:var(--muted); }
+.money-app :is(.summary .k,.alert-figs,.living-hero .k,.recap-cell .k,.cost-day,.cost-status,.setting-sub,.toggle-label,.formula,.footnote,.cost-diff,.hist-meta,
+  .hist-sub,.cost-tag,.seg-hint,.auto-empty,.empty p,.installment-note,.installment-help,.cat-used .rest,
+  .cat-used .used small,.cat-note,.totals-row.small .k,.totals-row.small .v,.acc-off-tag,.del-note,.alloc-line .k) {
+  font-size:var(--caption); line-height:1.55;
+}
+.money-app .totals-line.is-budget .v { font-size:1.375rem; color:var(--accent-ink); }
+.money-app .totals-line .k { font-size:var(--body); }
+.money-app :is(.totals-block,.alloc-summary) { padding-top:var(--s4); margin-top:0; }
+.money-app .settings-group:not(:has(.empty)), .money-app .step-flow { padding-block:0; }
+.money-app :is(.settings-group,.step-flow) > .card {
+  margin:0; padding:var(--s5) 0; box-shadow:none; background:none; border-radius:0;
+}
+.money-app :is(.settings-group,.step-flow) > .card + .card { border-top:1px solid var(--line); }
+.money-app .setting-row { gap:var(--s3); }
+.money-app .rowbtn { margin-inline:0; }
+.money-app .textlink, .money-app .tl-edit, .money-app .closebtn { margin-right:0; padding-inline:0; }
+.money-app .rowbtn.del { opacity:1; }
+.money-app .rowbtn.edit { color:var(--accent-ink); }
+.money-app .daybadge { background:var(--surface-2); color:var(--sub); }
+.money-app .daybadge span { font-size:var(--compact); }
+.money-app .step-no { background:var(--accent-soft); color:var(--accent-ink); width:28px; height:28px; font-size:var(--caption); }
+.money-app .step-head { margin-bottom:var(--s3); }
+.money-app .living-hero { text-align:left; background:var(--accent-soft); padding:var(--s4); }
+.money-app .living-hero .v { color:var(--ink); font-size:var(--sum); }
+.money-app .living-hero.is-neg .v { color:var(--danger); }
+.money-app .cat-top { gap:var(--s1); }
+.money-app .alloc-summary { margin-top:var(--s5); }
+.money-app .cat-used { margin-top:var(--s2); }
+.money-app .cat-top .cat-edit { color:var(--accent-ink); }
+.money-app .cat-top:has(.cat-edit) { flex-wrap:wrap; }
+.money-app .cat-used.over .used { color:var(--danger); }
+.money-app .cat-note { margin:var(--s2) 0 0; }
+.money-app .installment-note { text-wrap:pretty; display:block; color:var(--accent-ink); margin-top:var(--s1); }
+.installment-note:empty { display:none; }
+.installment-fields:not([hidden]) { display:grid; gap:var(--s2); }
+.installment-help { font-size:var(--caption); color:var(--sub); margin:0; }
+.money-app .installment-fields label { margin:0; }
+
+/* 貯金・タイムライン・振り返り */
+.money-app :is(.rm-hero,.money-goal-hero,.summary) {
+  text-align:left; background:linear-gradient(150deg,#203e33,var(--surface) 58%);
+  box-shadow:var(--raised); border-radius:var(--r-feature);
+}
+.money-app .goal-head { color:var(--accent-ink); font-size:var(--caption); font-weight:var(--strong); }
+.money-app .rm-name { color:var(--ink); font-weight:var(--strong); font-size:var(--heading); margin-top:var(--s4); }
+.money-app .rm-target { font-size:clamp(1.75rem,9.6vw,2.75rem); margin:var(--s1) 0 0; }
+.money-app :is(.rm-bar,.rm-mini-bar) { margin:var(--s4) 0 var(--s2); }
+.money-app .rm-bar { height:12px; }
+.money-app .rm-mini-head { gap:var(--s2); }
+.money-app .wallet-column, .money-app .plan-column { min-width:0; }
+.money-app :is(.rm-pct,.rm-kicker,.rm-cell .k,.tl-when,.tl-after) { font-size:var(--caption); color:var(--sub); }
+.money-app .rm-grid { display:flex; flex-wrap:wrap; gap:var(--s3); margin-top:var(--s5); }
+.money-app .rm-cell { flex:1 0 max-content; max-width:100%; background:none; padding:0; text-align:left; }
+.money-app .rm-cell .v { font-size:clamp(1.125rem,5vw,1.5rem); }
+.money-app .rm-pace { margin-top:var(--s5); }
+.money-app .rm-pace.unset { background:var(--surface-2); color:var(--sub); }
+.money-app .rm-note { font-size:var(--caption); color:var(--sub); margin:var(--s2) 0 0; }
+.money-app .forecast { padding-top:var(--s4); margin-bottom:0; border-top:1px solid var(--line); }
+.money-app .forecast:empty { display:none; }
+.money-app .forecast p { font-size:var(--caption); }
+.money-app .forecast .projected { color:var(--ink); font-size:var(--body); }
+.money-app .forecast .projected b { font-size:var(--heading); color:var(--accent-ink); }
+.money-app .tl-row.is-current .tl-body { background:none; padding:0 0 var(--s4); border:0; }
+.money-app .tl-body { padding-bottom:var(--s5); min-width:0; }
+.money-app .tl-row.is-event .tl-dot { background:var(--surface-2); border-color:var(--muted); }
+.money-app .tl-row.is-event .tl-amount { color:var(--sub); }
+.money-app .tl-row.is-done .tl-dot { color:var(--well); }
+.money-app .review-line { gap:var(--s3); }
+.money-app .review-emoji { color:var(--muted); }
+.money-app .good .review-emoji { color:var(--safe); }
+.money-app .warn .review-emoji { color:var(--danger); }
+.money-app .review-label { font-size:var(--body); }
+.money-app .review-text { font-size:var(--caption); margin:var(--s1) 0 0; }
+.money-app .chart { margin-bottom:0; }
+.money-app .chart-row { display:grid; grid-template-columns:1fr auto; align-items:center; gap:var(--s1); font-size:var(--caption); color:var(--sub); }
+.money-app .chart-row.is-current { color:var(--accent-ink); }
+.money-app .chart-row .meter { grid-column:1/-1; margin:0 0 var(--s2); }
+.money-app .chart-row b { color:var(--ink); font-size:var(--body); }
+.money-app .seg-months { scroll-snap-type:x proximity; }
+.money-app .seg-months button { scroll-snap-align:start; }
+.money-app :is(.seg,.seg-months,.months) button[aria-pressed=true],
+body:has(.money-app) [role="group"] > button[aria-pressed=true] { background:var(--track) !important; color:var(--ink) !important; box-shadow:var(--shadow); }
+
+/* 背面のぼかしはタブバーのみに限定する。 */
 .money-app .tabbar {
-  position: fixed; left: 50%; right: auto; bottom: calc(10px + env(safe-area-inset-bottom));
-  transform: translateX(-50%); width: min(560px, calc(100% - 24px));
-  display: flex; gap: 0; padding: 5px; border: 1px solid rgba(255,255,255,.14);
-  border-radius: 25px; background: #202823; box-shadow: 0 4px 18px rgba(0,0,0,.16); z-index: 50;
+  position:fixed; bottom:calc(var(--s2) + var(--safe-bottom)); left:50%; right:auto;
+  transform:translateX(-50%); width:min(560px,calc(100% - 24px)); display:flex; gap:0; padding:var(--s1);
+  border:1px solid var(--edge); border-radius:var(--r-feature); background:var(--glass);
+  box-shadow:var(--floating); z-index:50;
 }
-@supports (backdrop-filter: blur(16px)) {
-  .money-app .tabbar { background: rgba(28,36,31,.90); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+@supports ((backdrop-filter:blur(12px)) or (-webkit-backdrop-filter:blur(12px))) {
+  .money-app .tabbar { background:rgb(32 43 38 / 92%); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); }
 }
 .money-app .tab {
-  flex: 1; min-width: 0 !important; min-height: 54px; border: 0; text-decoration: none;
-  border-radius: 19px; background: none; color: var(--muted);
-  display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 3px;
-  padding: 6px 0; transition: color .18s ease, background .18s ease;
+  flex:1; min-width:0; min-height:56px; border:0; border-radius:var(--r-panel);
+  text-decoration:none; background:none; color:var(--sub); display:flex; flex-direction:column;
+  justify-content:center; align-items:center; gap:var(--s1); padding:var(--s1) 0;
 }
-.money-app .tab[aria-current="page"] { background: rgba(136,207,194,.1); color: var(--accent-ink); }
-.money-app .tab-icon { display: flex; font-size: 20px; filter: none; opacity: 1; }
-.money-app .tab-label { font-size: 12px; letter-spacing: -.03em; font-weight: 500; white-space: nowrap; }
-.money-icon { display: inline-block; width: 20px; height: 20px; flex-shrink: 0; vertical-align: -.22em; }
-.money-number { display: inline-block; animation: money-enter .2s ease-out; }
-.money-app .money-hero { background: linear-gradient(135deg, #1c2925, #151b18 65%) !important; }
-.money-app .money-goal-hero { text-align: left; }
-.money-app [role="group"] button[aria-pressed="true"] { background: #34463e !important; color: var(--ink) !important; }
-.money-app .recap-card, .money-app .recap-hero { background: var(--surface); box-shadow: none; }
-.money-app .overlay, body:has(.money-app) .money-overlay { background: var(--overlay) !important; }
+.money-app .tab[aria-current=page] { background:var(--accent-soft); color:var(--accent-ink); box-shadow:var(--rim); }
+.money-app .tab-icon { display:flex; filter:none; opacity:1; }
+.money-app .tab-label { font-size:var(--compact); white-space:nowrap; letter-spacing:-.03em; font-weight:var(--book); }
+.money-app .tab[aria-current] .tab-label { font-weight:var(--bold); }
+.money-app .tab[aria-current] .money-icon { stroke-width:2; animation:money-enter var(--move) var(--ease); }
+body:has(.money-app) :is(.overlay,.money-overlay), .money-app .overlay {
+  background:var(--overlay) !important; top:var(--visible-top,0); bottom:auto;
+  height:var(--visible-height,100dvh); transition:opacity var(--move),display var(--move) allow-discrete;
+}
+.money-app .overlay[hidden] { opacity:0; pointer-events:none; }
+.money-app .overlay[hidden] .sheet { transform:translateY(20px); }
+body.money-app:has(.overlay:not([hidden])) { overflow:hidden; }
+.money-app.typing .tabbar { display:none; }
 .money-app .sheet, body:has(.money-app) .bottom-sheet {
-  background: var(--surface-2); color: var(--ink); border: 1px solid var(--line);
-  border-radius: 28px 28px 0 0; width: 100%; max-width: 600px; margin: 0 auto;
-  max-height: 90dvh; overflow-y: auto; padding: 22px 22px calc(26px + env(safe-area-inset-bottom));
-  animation-duration: .22s;
+  width:100%; max-width:560px; margin:0 auto; background:var(--sheet); color:var(--ink);
+  border-radius:var(--r-feature) var(--r-feature) 0 0; box-shadow:var(--floating);
+  max-height:calc(100% - var(--safe-top) - var(--s6)); overflow-y:auto; overscroll-behavior:contain;
+  padding:var(--s4) var(--inset) calc(var(--s6) + var(--safe-bottom));
+  animation:sheet-enter var(--move) var(--ease); transition:transform var(--move); scroll-padding-bottom:80px;
 }
-body:has(.money-app) .bottom-sheet h2 { color: var(--ink) !important; }
-body:has(.money-app) .money-overlay { font-family: var(--money-font); }
-.money-app .recap, .money-app .recap-head { background: var(--surface); box-shadow: none; }
-.money-app .toast { bottom: calc(94px + env(safe-area-inset-bottom)); border-radius: 16px; }
-.money-app .anim-in, .money-app .anim-fadeInUp, .money-app .anim-fadeIn, .money-app .anim-scaleIn {
-  animation: money-enter .22s ease-out both; animation-delay: 0s;
+.money-app .sheet .fields { grid-template-columns:minmax(0,1fr); gap:var(--s4); }
+.money-app .sheet .actions, body:has(.money-app) .bottom-sheet > .flex.gap-3:last-child {
+  position:sticky; bottom:calc(-1 * (var(--s6) + var(--safe-bottom))); background:var(--sheet);
+  margin:var(--s3) 0 calc(-1 * (var(--s6) + var(--safe-bottom))); padding:var(--s3) 0 calc(var(--s4) + var(--safe-bottom));
+  box-shadow:0 -1px 0 var(--line); z-index:1;
 }
-.money-app.money-next [class*="text-[9"], .money-app.money-next [class*="text-[10"], .money-app.money-next [class*="text-[11"] { font-size: 12px; }
-.money-app.money-next .text-white, body:has(.money-app) .money-overlay .text-white { color: var(--bg); }
-.money-app.money-next .text-white.bg-white { color: var(--ink); }
-.money-app.money-next [role="img"] > div { transition: width .22s ease; animation: money-progress .3s ease-out; }
-.money-app.money-next a { text-decoration: none; }
-.money-app.money-next .money-content { display: grid; gap: 0; }
-.money-app.money-next .money-content > :last-child { margin-bottom: 0; }
-@keyframes money-enter { from { opacity: .5; transform: translateY(4px); } to { opacity: 1; transform: none; } }
-@keyframes money-progress { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
-@media (min-width: 768px) {
-  .money-app .app, .money-app.money-next { padding-top: 36px; }
-  .money-app .card { padding: 28px; }
-  .money-app .hero { padding: 32px; }
-  .money-app .sheet, body:has(.money-app) .bottom-sheet { border-radius: 28px; margin-bottom: 20px; }
+.money-app .sheet .actions button { padding:var(--s3) var(--s2); min-height:48px; }
+.money-app .sheet h2, body:has(.money-app) .bottom-sheet h2 { color:var(--ink) !important; font-size:1.25rem; margin:0 0 var(--s4); }
+.money-app .grip, body:has(.money-app) .bottom-sheet > [aria-hidden]:first-child { background:var(--track) !important; margin-bottom:var(--s3); }
+.money-app .seg, body:has(.money-app) [role="group"]:has(> button[aria-pressed]):not(.months,.seg-months) { background:var(--well) !important; }
+.money-app .recap-card { max-height:100%; overflow:auto; background:var(--sheet); box-shadow:var(--raised); animation:sheet-enter var(--move) var(--ease); }
+.money-app .recap-hero { background:var(--accent-soft); }
+.money-app .toast, body:has(.money-app) .toast-item, .money-app #sync-notice {
+  bottom:var(--dock-gap); width:max-content; max-width:calc(100% - 32px); border-radius:var(--r-control);
+  font-size:var(--caption); box-shadow:var(--floating); color:var(--bg); background:var(--ink);
 }
-@media (max-width: 359px) {
-  .money-app .app { padding-left: 12px; padding-right: 12px; }
-  .money-app .card { padding: 18px; border-radius: 22px; }
-  .money-app .head h1, .money-app h1 { font-size: 21px; }
-  .money-app .head, .money-app .money-header { flex-wrap: wrap; }
-  .money-app .tabbar { width: calc(100% - 12px); padding: 4px; }
-  .money-app .tab-label { font-size: 12px; }
-  .money-app .rm-mini-row, .money-app .totals-line { gap: 8px; flex-wrap: wrap; }
+.money-app #sync-notice {
+  position:fixed; z-index:55; left:50%; transform:translateX(-50%); padding:var(--s2) var(--s4);
+  pointer-events:none; background:var(--sheet); color:var(--ink); border:1px solid var(--edge);
 }
-@media (prefers-reduced-motion: reduce) {
-  .money-app *, .money-app *::before, .money-app *::after,
-  body:has(.money-app) .money-overlay * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
-}
-@media (prefers-reduced-transparency: reduce) { .money-app .tabbar { background: #202823; backdrop-filter: none; -webkit-backdrop-filter: none; } }
-@media (prefers-contrast: more) { .money-app { --line: rgba(255,255,255,.32); --muted: #c0ccc4; } }
+.money-app #sync-notice.synced { color:var(--safe); }
+.money-app:has(.toast.show,.overlay:not([hidden])) #sync-notice { display:none; }
+.money-app.typing #sync-notice { top:calc(var(--visible-top) + var(--s2)); bottom:auto; }
 
-/* 分割回数は既存行の中で表示し、狭い画面では自然に折り返す。 */
-.installment-note { display: block; color: var(--accent); font-size: 12px; line-height: 1.65; margin-top: 5px; overflow-wrap: anywhere; }
-.installment-note:empty { display: none; }
-.installment-fields:not([hidden]) { display: grid; gap: 8px; }
-.installment-help { color: var(--sub); font-size: 12px; line-height: 1.65; margin: 0; }
+/* 認証状態による表示の制御は index.html に委ねる。 */
+.money-app #cloud-shell { font-size:var(--body); }
+.cloud-locked .money-app #cloud-shell { max-width:492px; padding-top:calc(var(--safe-top) + clamp(24px,12svh,120px)); }
+#cloud-gate { background:var(--surface); padding:var(--inset); border-radius:var(--r-feature); box-shadow:var(--raised); }
+.money-app .gate-header {
+  display:flex; align-items:center; gap:var(--s3); padding-block:var(--s8);
+  margin:calc(-1 * var(--inset)) calc(-1 * var(--inset)) var(--s5);
+  border-bottom-left-radius:0; border-bottom-right-radius:0; box-shadow:var(--rim);
+}
+.gate-header .money-icon { width:var(--s8); height:var(--s8); color:var(--accent-ink); }
+#cloud-message { font-size:var(--body); line-height:1.7; color:var(--sub); }
+#cloud-login label, #cloud-migration { margin-top:var(--s5); display:block; }
+#cloud-shell button, #cloud-shell input { width:100%; padding:var(--s3); border-radius:var(--r-control); font:inherit; }
+#cloud-shell input { display:block; margin-top:var(--s2); }
+#cloud-shell button { color:var(--sub); border:0; background:var(--surface-2); }
+#cloud-shell button:disabled { opacity:.7; }
+#cloud-login button { margin-top:var(--s6); min-height:48px; }
+#cloud-migration { display:grid; gap:var(--s3); }
+#cloud-tools { display:flex; flex-wrap:wrap; gap:var(--s2); align-items:center; padding:var(--s3) var(--s1); font-size:var(--caption); }
+#cloud-tools button { width:auto; flex:auto; }
+#cloud-status { flex-basis:100%; color:var(--sub); padding-block:var(--s2); }
+.cloud-locked #cloud-status { display:none; }
+#cloud-conflict { width:100%; padding:var(--s4); background:var(--warn-soft); color:var(--warn); border-radius:var(--r-control); }
+#cloud-conflict button { margin-top:var(--s3); }
+#cloud-shell:has(#cloud-retry:not([hidden])) :is(#cloud-status,#cloud-message) { color:var(--warn); }
+#cloud-gate:not(:has(form:not([hidden]), #cloud-migration:not([hidden]))) #cloud-message { min-height:52px; }
+#cloud-shell:not(:has(#cloud-retry:not([hidden]),#cloud-conflict:not([hidden]))) #cloud-gate:not(:has(form:not([hidden]),#cloud-migration:not([hidden]))) #cloud-message::before {
+  content:''; display:inline-block; width:16px; height:16px; margin-right:var(--s2); vertical-align:middle;
+  border-radius:50%; border:2px solid var(--track); border-top-color:var(--accent); animation:money-wait .9s linear infinite;
+}
+
+/* 動き・グリッド・端末の表示設定 */
+.money-app .money-number { display:inline-block; animation:money-enter var(--move) var(--ease); }
+.money-app :is(.app > section, .money-content, .step-flow) { animation:money-enter var(--move) var(--ease); }
+.money-app :is(.anim-in,.anim-fadeInUp,.anim-fadeIn,.anim-scaleIn) { animation:none; }
+@keyframes money-enter { from { opacity:.68; transform:translateY(4px); } }
+@keyframes sheet-enter { from { opacity:.72; transform:translateY(20px); } }
+@keyframes money-progress { from { transform:scaleX(0); } }
+@keyframes money-wait { to { transform:rotate(360deg); } }
+.money-app.money-next [class*="text-[9"], .money-app.money-next [class*="text-[10"], .money-app.money-next [class*="text-[11"],
+body:has(.money-app) .money-overlay [class*="text-[11"] { font-size:var(--caption); }
+.money-app.money-next .text-white, body:has(.money-app) .money-overlay .text-white { color:var(--bg); }
+.money-app.money-next .text-white.bg-white { color:var(--ink); }
+.money-app.money-next a { text-decoration:none; }
+.money-app.money-next a:not(.card,.tab) { display:inline-flex; align-items:center; }
+.money-app.money-next .money-content { display:grid; grid-template-columns:minmax(0,1fr); gap:0; }
+.money-app.money-next .money-content > :last-child { margin-bottom:0; }
+@media (hover:hover) {
+  .money-app :is(.card-hover,[data-nav].card,.chipbtn,.btn-primary:not(:disabled)):hover { filter:brightness(1.09); }
+}
+@media (min-width:768px) {
+  .money-app { --inset:var(--s6); --gutter:var(--s6); }
+  .money-app .app, .money-app.money-next { padding-top:calc(var(--s8) + var(--safe-top)); }
+  .money-app .sheet, body:has(.money-app) .bottom-sheet { border-radius:var(--r-feature); margin-bottom:var(--s5); }
+}
+@media (min-width:960px) {
+  body:has(.money-app) .app-main:has(.dashboard), .money-app .app:has(.dashboard:not([hidden])), .money-next:has(.dashboard) { max-width:992px; }
+  .money-app .dashboard:not([hidden]) {
+    display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--s5) var(--s6); align-items:start;
+  }
+  .money-app .dashboard > :not(.wallet-column,.plan-column) { grid-column:1/-1; margin:0; }
+  .money-app .dashboard > .head { padding-bottom:0; }
+  .money-app .dashboard > :is(.wallet-column,.plan-column) { min-width:0; }
+  .money-app.money-next .money-content.dashboard { grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--s5) var(--s6); }
+  .money-app .dashboard > a { justify-content:center; }
+}
+@media (max-width:359px) {
+  .money-app { --gutter:var(--s3); --inset:var(--s4); }
+  .money-app .tabbar { width:calc(100% - 12px); }
+  .money-app .tab-label { letter-spacing:-.07em; }
+  .money-app .chipbtn { padding-inline:var(--s3); }
+  .money-app .setting-row { gap:var(--s2); }
+  .money-app .setting-row .daybadge { width:36px; }
+  .money-app .step-head { row-gap:var(--s1); }
+}
+@media (prefers-reduced-motion:reduce) {
+  .money-app *, .money-app *::before, .money-app *::after, body:has(.money-app) :is(.money-overlay,.toast-item,.money-overlay *) {
+    animation:none !important; transition:none !important; scroll-behavior:auto !important;
+  }
+  .money-app :is(button,a,[role="link"]):active { transform:none !important; }
+}
+@media (prefers-reduced-transparency:reduce), (prefers-contrast:more) {
+  .money-app .tabbar { background:var(--glass); backdrop-filter:none; -webkit-backdrop-filter:none; }
+  .money-app { --line:rgb(255 255 255 / 32%); --muted:#c9d4ce; }
+  .money-app :is(.hero,.money-hero,.gate-header)::before { display:none; }
+}

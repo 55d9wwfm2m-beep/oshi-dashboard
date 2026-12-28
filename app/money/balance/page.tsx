@@ -79,7 +79,6 @@ export default function BalancePage() {
     <div className="min-h-screen">
       <div className="money-header">
         <div className="anim-fadeIn">
-          <p className="text-[11px] font-medium tracking-widest uppercase" style={{ color: 'var(--muted)' }}>Balance</p>
           <h1 className="text-2xl font-semibold mt-0.5" style={{ color: 'var(--ink)' }}>残高と支払い</h1>
         </div>
         <Link
@@ -97,10 +96,7 @@ export default function BalancePage() {
         {/* 今持っているお金（口座ごと） */}
         <div className="card p-5 anim-fadeInUp stagger-1">
           <div className="flex items-center justify-between mb-3.5">
-            <p className="text-sm font-medium" style={{ color: 'var(--sub)' }}>今持っているお金</p>
-            <Link href="/money/settings" className="text-xs font-medium px-2 py-1.5 -my-1 rounded-lg" style={{ color: MONEY_ACCENT }}>
-              口座を編集
-            </Link>
+            <p className="section-title">今持っているお金</p>
           </div>
 
           {accounts.length === 0 ? (
@@ -221,14 +217,14 @@ export default function BalancePage() {
           )}
 
           <p className="text-[11px] mt-3" style={{ color: 'var(--muted)' }}>
-            使っていいお金 ＝ 今持っているお金 − 未払いの固定費
+            使っていいお金 ＝ 予算対象残高 − 未払いの固定費・予定支出
           </p>
         </div>
 
         {/* 固定費リスト */}
         <div className="card p-5 anim-fadeInUp stagger-2">
           <div className="flex items-center justify-between">
-            <p className="text-sm font-medium" style={{ color: 'var(--sub)' }}>今月の固定費</p>
+            <p className="section-title">今月の固定費</p>
             {costs.length > 0 && (
               <Link href="/money/settings" className="text-xs font-medium px-2 py-1.5 -my-1 rounded-lg" style={{ color: MONEY_ACCENT }}>
                 編集
@@ -239,7 +235,7 @@ export default function BalancePage() {
           {costs.length === 0 ? (
             <div className="text-center py-8 space-y-3">
               <p className="text-4xl"><MoneyIcon name="budget" /></p>
-              <p className="text-sm font-medium" style={{ color: 'var(--sub)' }}>固定費がまだ登録されていません</p>
+              <p className="section-title">固定費がまだ登録されていません</p>
               <p className="text-xs leading-relaxed" style={{ color: 'var(--muted)' }}>
                 家賃・スマホ代・サブスクなどを登録すると<br />使っていいお金が自動で計算されます
               </p>
@@ -278,7 +274,7 @@ export default function BalancePage() {
                         disabled={isInstallmentComplete(cost) && !cost.paid}
                         onClick={() => togglePaid(cost.id)}
                         aria-pressed={cost.paid}
-                        aria-label={`${cost.name} を${cost.paid ? '未払い' : '支払い済み'}にする`}
+                        aria-description={`${cost.name} を${cost.paid ? '未払い' : '支払い済み'}にする`}
                         className="w-full flex items-center gap-3 pt-3.5 pb-2 text-left active:opacity-70 transition-opacity"
                       >
                         <span

@@ -1,5 +1,11 @@
 # AI_CONTEXT.md — oshi-dashboard 引き継ぎ仕様書
 
+## 2026-12-28 やりくり Design System 1.0
+
+- 画面設計・トークン・部品・検証手順は [DESIGN_SYSTEM.md](./DESIGN_SYSTEM.md) を優先。Pages と Next.js の /money は site/yarikuri.css を共有する。下記の古い配色・画面構成・保管先の記載は当時の仕様。
+- 公開版の認証・同期は Astra 連携済み。site/cloud.js と tools/yarikuri-cloud/INTEGRATION.md を確認し、認証前のロックを維持する。Next.js 版は従来の端末保存。両版のデータを自動で相互移行しない。
+- 公開先・start_url は従来どおり。site/sw.js の静的キャッシュ末尾は -design-1。クラウドの安全性確認に使う POLICY はそのままにして、静的アセット更新時は CACHE の末尾だけ変更する。
+
 ## 2026-09-20 分割払い入力UIの修正
 
 - 固定費追加・編集画面の「種類：固定 / 変動」は支払いタイプに関係なく常時表示し、選択値を保持する。「支払いタイプ：通常の固定費 / 分割払い・ローン」は独立した項目。分割払い選択時だけ「全支払い回数」「現在の残り回数」を表示。両配信版で対応。

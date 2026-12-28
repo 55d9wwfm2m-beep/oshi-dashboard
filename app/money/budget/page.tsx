@@ -45,22 +45,13 @@ const WARN = 'var(--warn)';
 /** 手順の見出し（1 給料 → 2 貯金 → 3 固定費 → 4 予定支出 → 5 生活費） */
 function StepHead({ no, label, action }: { no: number; label: string; action?: React.ReactNode }) {
   return (
-    <div className="flex items-center gap-2.5 mb-3">
-      <span
-        className="w-[22px] h-[22px] rounded-full flex items-center justify-center text-[11px] font-bold text-white shrink-0"
-        style={{ background: MONEY_ACCENT }}
-      >
-        {no}
-      </span>
-      <p className="text-[13.5px] font-bold" style={{ color: 'var(--ink)' }}>{label}</p>
+    <div className="step-head flex items-center mb-3">
+      <span className="step-no rounded-full flex items-center justify-center font-bold">{no}</span>
+      <p className="step-label">{label}</p>
       {action && <div className="ml-auto">{action}</div>}
     </div>
   );
 }
-
-const Arrow = () => (
-  <div className="text-center text-[15px] leading-none -mt-1.5 mb-2" style={{ color: 'var(--muted)' }} aria-hidden="true">↓</div>
-);
 
 export default function BudgetPage() {
   const [budget, setBudget, budgetLoaded] = useLocalStorage<MonthlyBudget | null>(MONEY_KEYS.budget, null);
@@ -212,11 +203,11 @@ export default function BudgetPage() {
       {/* Header */}
       <div className="money-header">
         <div className="anim-fadeIn">
-          <Link href="/money" className="inline-flex items-center gap-1 text-xs font-medium py-1 -my-1" style={{ color: 'var(--muted)' }}>
+          <Link href="/money" className="back inline-flex items-center gap-1 text-xs font-medium py-1 -my-1" style={{ color: 'var(--muted)' }}>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="w-3.5 h-3.5">
               <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
             </svg>
-            やりくり電卓へ戻る
+            ホームへ戻る
           </Link>
           <h1 className="text-2xl font-semibold mt-1" style={{ color: 'var(--ink)' }}>
             {formatMonthLabel(budget.month)}の予算
@@ -238,13 +229,12 @@ export default function BudgetPage() {
 
       <MoneyTabs />
 
-      <div className="px-4">
+      <div className="step-flow">
         {/* STEP 1 給料 */}
         <div className="card p-5 anim-fadeInUp">
           <StepHead no={1} label="今月もらった給料" />
           {moneyInput(budget.income, raw => update({ income: raw }), '250,000', 'budget-income')}
         </div>
-        <Arrow />
 
         {/* STEP 2 貯金（目標と、実際に貯金できた額） */}
         <div className="card p-5 anim-fadeInUp">
@@ -268,13 +258,12 @@ export default function BudgetPage() {
             {!saving.entered
               ? (saving.goal > 0 ? '月末に入力すると、目標を達成できたか分かります' : '実際に貯金できた額を入力できます')
               : saving.diff > 0
-                ? `🎉 目標より ${formatYen(saving.diff)} 多く貯金できました`
+                ? `目標より ${formatYen(saving.diff)} 多く貯金できました`
                 : saving.diff === 0
-                  ? '🎉 貯金目標を達成しました'
+                  ? '貯金目標を達成しました'
                   : `目標より ${formatYen(-saving.diff)} 少なめです`}
           </p>
         </div>
-        <Arrow />
 
         {/* STEP 3 固定費（自動反映） */}
         <div className="card p-5 anim-fadeInUp">
@@ -305,7 +294,6 @@ export default function BudgetPage() {
             </>
           )}
         </div>
-        <Arrow />
 
         {/* STEP 4 予定支出 */}
         <div className="card p-5 anim-fadeInUp">
@@ -378,7 +366,6 @@ export default function BudgetPage() {
             </>
           )}
         </div>
-        <Arrow />
 
         {/* STEP 5 生活費の振り分け */}
         <div className="card p-5 pb-5 anim-fadeInUp">
@@ -393,7 +380,7 @@ export default function BudgetPage() {
           />
 
           <div
-            className="text-center rounded-[18px] px-3 py-4 mb-4"
+            className="living-hero rounded-[18px] px-3 py-4 mb-4"
             style={{
               background: `linear-gradient(165deg, ${b.living < 0 ? MONEY_DANGER_BG : MONEY_ACCENT_BG}, transparent 85%)`,
             }}

@@ -4,29 +4,15 @@
 <meta charset="utf-8">
 <style>
   html.cloud-locked body > :not(#cloud-shell):not(script):not(style) { display: none !important; }
-  #cloud-shell { font: 14px -apple-system, BlinkMacSystemFont, sans-serif; color: #22322c; padding: 12px max(18px, env(safe-area-inset-left)); max-width: 720px; margin: auto; }
-  #cloud-shell * { box-sizing: border-box; }
-  #cloud-shell button { border: 1px solid #d9e3dc; border-radius: 12px; background: #f4f7f4; color: #243e32; padding: 10px 14px; font: inherit; cursor: pointer; }
-  #cloud-shell button:disabled { opacity: .5; cursor: default; }
-  #cloud-shell input { display: block; width: 100%; min-width: 0; margin: 8px 0 18px; padding: 13px; border: 1px solid #d5dfd9; border-radius: 12px; font: inherit; }
-  #cloud-gate { display: none; margin: min(12vh, 90px) auto 20px; max-width: 460px; padding: 28px; border: 1px solid #e2e9e4; border-radius: 26px; background: #fff; box-shadow: 0 20px 70px #213d3010; }
-  html.cloud-locked #cloud-gate { display: block; }
-  #cloud-gate h1 { font-size: 25px; margin: 0 0 16px; }
-  #cloud-message { line-height: 1.8; margin: 0 0 20px; }
-  #cloud-login label { display: block; }
-  #cloud-login button { width: 100%; background: #315646; color: white; }
-  #cloud-migration { display: grid; gap: 10px; }
-  #cloud-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-  #cloud-status { flex: 1 1 180px; line-height: 1.5; font-size: 12px; }
-  #cloud-conflict { width: 100%; padding: 12px; background: #fff1de; border-radius: 14px; line-height: 1.7; }
-  #cloud-shell [hidden] { display: none !important; }
-  @media (max-width: 380px) { #cloud-gate { padding: 20px; } #cloud-shell { padding: 10px; } }
+  #cloud-gate { display:none }
+  html.cloud-locked #cloud-gate { display:block }
+  #cloud-shell [hidden] { display:none !important }
 </style>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>やりくり電卓</title>
 <meta name="description" content="今持っているお金から未払いの固定費を引いて、使っていいお金をすぐ確認できるシンプルな電卓。">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#0b0d0c">
+<meta name="theme-color" content="#0d110f">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="やりくり">
@@ -34,45 +20,7 @@
 <link rel="icon" href="./icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <style>
-  :root {
-    --bg: #F6F7F5;
-    --surface: #FFFFFF;
-    --surface-2: #EFF1EE;
-    --ink: #21261F;
-    --sub: #6E756E;
-    --muted: #9AA19A;
-    --line: rgba(33, 38, 31, 0.08);
-    --accent: #359277;
-    --accent-ink: #2B7A63;
-    --accent-soft: rgba(53, 146, 119, 0.10);
-    --warn: #A8770E;
-    --warn-soft: rgba(168, 119, 14, 0.10);
-    --danger: #C4574B;
-    --danger-soft: rgba(196, 87, 75, 0.10);
-    --shadow: 0 2px 16px rgba(33, 38, 31, 0.06);
-    --overlay: rgba(24, 28, 23, 0.42);
-  }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: #141816;
-      --surface: #1D2320;
-      --surface-2: #262D29;
-      --ink: #E9ECE9;
-      --sub: #A9B1AA;
-      --muted: #7E867F;
-      --line: rgba(233, 236, 233, 0.09);
-      --accent: #4FB394;
-      --accent-ink: #6BC5A8;
-      --accent-soft: rgba(79, 179, 148, 0.14);
-      --warn: #DFB86A;
-      --warn-soft: rgba(223, 184, 106, 0.14);
-      --danger: #D97A6E;
-      --danger-soft: rgba(217, 122, 110, 0.14);
-      --shadow: 0 2px 16px rgba(0, 0, 0, 0.35);
-      --overlay: rgba(0, 0, 0, 0.55);
-    }
-  }
-
+  :root { color-scheme:dark; background:#0d110f; }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body {
     margin: 0;
@@ -659,16 +607,6 @@
   .review-line.good .review-text { color: var(--accent-ink); font-weight: 600; }
   .review-line.warn .review-text { color: var(--danger); font-weight: 600; }
 
-  /* 月次推移（単一系列の縦棒。軸ラベル込みの高さを確保する） */
-  .trend { display: flex; align-items: flex-end; gap: 8px; height: 132px; padding-top: 6px; }
-  .trend-col { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; min-width: 0; }
-  .trend-val { font-size: 9.5px; color: var(--sub); margin-bottom: 4px; font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .trend-bar { width: 100%; max-width: 34px; border-radius: 4px 4px 0 0; background: var(--accent); min-height: 3px; }
-  .trend-col.is-current .trend-bar { background: var(--accent-ink); }
-  .trend-col.is-dim .trend-bar { background: var(--surface-2); }
-  .trend-x { font-size: 10px; color: var(--muted); margin-top: 7px; white-space: nowrap; }
-  .trend-base { height: 1px; background: var(--line); margin-top: 0; }
-
   /* ── 月末の振り返りポップアップ ── */
   .recap-card {
     width: 100%; max-width: 400px; margin: auto;
@@ -740,10 +678,9 @@
 <div class="app">
 
   <!-- ══════════ ホーム画面 ══════════ -->
-  <section id="view-home">
+  <section id="view-home" class="dashboard">
     <header class="head">
       <div>
-        <p class="eyebrow">Money</p>
         <h1>やりくり電卓</h1>
       </div>
       <button class="chipbtn" data-nav="settings">固定費を設定</button>
@@ -766,54 +703,57 @@
       </div>
     </div>
 
-    <div class="card hero anim-in" id="hero">
-      <div><button class="payday-chip" id="payday-chip" data-nav="settings" hidden></button></div>
-      <p class="hero-label">使っていいお金</p>
-      <p class="hero-amount serif-num" id="hero-amount">¥0</p>
-      <div id="hero-detail"></div>
-      <div class="legend" aria-hidden="true">
-        <span><i style="background: var(--accent);"></i>安心 3万円〜</span>
-        <span><i style="background: var(--warn);"></i>少し注意 1〜3万円</span>
-        <span><i style="background: var(--danger);"></i>節約モード 1万円未満</span>
-      </div>
-    </div>
-
-    <div class="card anim-in">
-      <label class="field-label" for="sim-price">買う前にチェック</label>
-      <div class="sim-row">
-        <div class="money-wrap" style="flex: 1; min-width: 0;">
-          <span class="yen">¥</span>
-          <input id="sim-price" class="input" type="text" inputmode="numeric" autocomplete="off" placeholder="購入予定の金額">
+    <div class="wallet-column">
+      <div class="card hero anim-in" id="hero">
+        <div class="hero-top">
+          <p class="hero-label">使っていいお金</p>
+          <span id="hero-status"></span>
         </div>
-        <button class="sim-btn" id="sim-btn" disabled>計算</button>
+        <p class="hero-amount amount serif-num" id="hero-amount">¥0</p>
+        <button class="payday-chip" id="payday-chip" data-nav="settings" hidden></button>
+        <div id="hero-detail"></div>
+        <div class="legend">
+          <span><i style="background: var(--accent);"></i>安心<span>3万円〜</span></span>
+          <span><i style="background: var(--warn);"></i>少し注意<span>1〜3万円</span></span>
+          <span><i style="background: var(--danger);"></i>節約モード<span>1万円未満</span></span>
+        </div>
       </div>
-      <div class="sim-result" id="sim-result" role="status" hidden>
-        <p class="k">購入後の使っていいお金</p>
-        <p class="sim-amount serif-num" id="sim-amount">¥0</p>
-        <span class="sim-verdict" id="sim-verdict"></span>
+
+      <div class="purchase">
+        <label class="field-label" for="sim-price">買う前にチェック</label>
+        <div class="sim-row">
+          <div class="money-wrap" style="flex: 1; min-width: 0;">
+            <span class="yen">¥</span>
+            <input id="sim-price" class="input" type="text" inputmode="numeric" autocomplete="off" placeholder="購入予定の金額">
+          </div>
+          <button class="sim-btn" id="sim-btn" disabled>計算</button>
+        </div>
+        <div class="sim-result" id="sim-result" role="status" hidden>
+          <p class="k">購入後の使っていいお金</p>
+          <p class="sim-amount serif-num" id="sim-amount">¥0</p>
+          <span class="sim-verdict" id="sim-verdict"></span>
+        </div>
       </div>
+
+      <div class="alert-card anim-in" id="alert-card" hidden></div>
     </div>
-
-    <div class="alert-card anim-in" id="alert-card" hidden></div>
-
-    <div class="card anim-in" id="budget-card" data-nav="budget" role="link" tabindex="0" aria-label="今月のお金・予算を開く" style="cursor:pointer;">
-      <div class="bud-card-head">
-        <p class="card-title">今月のお金</p>
-        <span class="bud-more">開く →</span>
+    <div class="plan-column">
+      <div class="card anim-in" id="budget-card" data-nav="budget" role="link" tabindex="0" style="cursor:pointer;">
+        <div class="bud-card-head">
+          <p class="card-title">今月のお金</p>
+          <span class="bud-more">予算へ ›</span>
+        </div>
+        <div id="budget-card-body"></div>
       </div>
-      <div id="budget-card-body"></div>
+
+      <div class="card anim-in" id="rm-mini" data-nav="roadmap" role="link" tabindex="0" style="cursor:pointer;" hidden></div>
     </div>
-
-    <div class="card anim-in" id="rm-mini" data-nav="roadmap" role="link" tabindex="0" aria-label="次の貯金目標を開く" style="cursor:pointer;" hidden></div>
-
-    <p class="footnote">データはこの端末のブラウザ内にのみ保存されます</p>
   </section>
 
   <!-- ══════════ 残高と支払い ══════════ -->
   <section id="view-balance" hidden>
     <header class="head">
       <div>
-        <p class="eyebrow">Balance</p>
         <h1>残高と支払い</h1>
       </div>
       <button class="chipbtn" data-nav="settings">口座を編集</button>
@@ -822,10 +762,10 @@
     <div class="card anim-in">
       <div class="card-head" style="margin-bottom: 14px;">
         <p class="card-title">今持っているお金</p>
-        <button class="textlink" data-nav="settings">口座を編集</button>
+  
       </div>
       <div id="account-list"></div>
-      <p class="formula">使っていいお金 ＝ 今持っているお金 − 未払いの固定費</p>
+      <p class="formula">使っていいお金 ＝ 予算対象残高 − 未払いの固定費・予定支出</p>
     </div>
 
     <div class="card anim-in">
@@ -838,7 +778,7 @@
 
     <button class="btn-primary anim-in" data-nav="settings">固定費を設定する</button>
 
-    <p class="footnote">データはこの端末のブラウザ内にのみ保存されます</p>
+
   </section>
 
   <!-- ══════════ 今月の予算画面 ══════════ -->
@@ -847,7 +787,7 @@
       <div>
         <button class="back" data-nav="home">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5"></path></svg>
-          やりくり電卓へ戻る
+          ホームへ戻る
         </button>
         <h1 id="budget-title">今月の予算</h1>
         <p class="eyebrow" id="budget-range" style="text-transform:none; letter-spacing:0; margin-top:4px;"></p>
@@ -865,7 +805,6 @@
         </div>
       </div>
 
-      <div class="flow-arrow" aria-hidden="true">↓</div>
 
       <!-- STEP 2 貯金 -->
       <div class="card anim-in">
@@ -885,7 +824,6 @@
         <p class="formula" id="saving-result"></p>
       </div>
 
-      <div class="flow-arrow" aria-hidden="true">↓</div>
 
       <!-- STEP 3 固定費（自動反映） -->
       <div class="card anim-in">
@@ -896,7 +834,6 @@
         <div id="budget-fixed"></div>
       </div>
 
-      <div class="flow-arrow" aria-hidden="true">↓</div>
 
       <!-- STEP 4 予定支出 -->
       <div class="card anim-in">
@@ -907,7 +844,6 @@
         <div id="budget-planned"></div>
       </div>
 
-      <div class="flow-arrow" aria-hidden="true">↓</div>
 
       <!-- STEP 5 生活費の振り分け -->
       <div class="card anim-in" style="padding-bottom:20px;">
@@ -930,9 +866,8 @@
 
   <!-- ══════════ 貯金ロードマップ ══════════ -->
   <section id="view-roadmap" hidden>
-    <header class="head">
+    <header class="head goal-title">
       <div>
-        <p class="eyebrow">Roadmap</p>
         <h1>30歳までのロードマップ</h1>
       </div>
       <button class="chipbtn" id="rm-settings">対象残高</button>
@@ -964,7 +899,7 @@
       <div>
         <button class="back" data-nav="home">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5"></path></svg>
-          やりくり電卓へ戻る
+          ホームへ戻る
         </button>
         <h1>振り返り</h1>
       </div>
@@ -987,9 +922,7 @@
     <div class="card anim-in">
       <p class="card-title" style="margin-bottom:4px;">月ごとの生活費</p>
       <p class="formula" style="margin-top:0;" id="trend-caption"></p>
-      <div class="trend" id="review-trend"></div>
-      <div class="trend-base" aria-hidden="true"></div>
-      <div class="trend" id="review-trend-x" style="height:auto; align-items:flex-start; padding-top:0;"></div>
+      <div class="chart" id="review-trend"></div>
     </div>
 
     <div class="card anim-in" id="history-card" hidden>
@@ -1018,11 +951,11 @@
       <div>
         <button class="back" data-nav="home">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5"></path></svg>
-          やりくり電卓へ戻る
+          ホームへ戻る
         </button>
-        <h1>固定費の設定</h1>
+        <h1>設定</h1>
       </div>
-      <button class="plusbtn" id="add-btn" aria-label="固定費を追加">＋</button>
+      <button class="plusbtn" id="add-btn" aria-label="固定費を追加">＋ 固定費を追加</button>
     </header>
 
     <div class="card anim-in">
@@ -1046,7 +979,7 @@
       <div class="v"><b class="serif-num" id="summary-total">¥0</b><span id="summary-count"></span></div>
     </div>
 
-    <div id="settings-list"></div>
+    <div id="settings-list" class="settings-group"></div>
   </section>
 </div>
 
@@ -1422,16 +1355,20 @@
   </div>
 </div>
 
+<div id="sync-notice" aria-hidden="true" hidden></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <div id="cloud-shell">
   <section id="cloud-gate" aria-labelledby="cloud-heading">
-    <h1 id="cloud-heading">やりくり家計簿</h1>
+    <div class="gate-header">
+      <svg class="money-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h15v4M4 5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h17V9H4M16 13h5v4h-5z"/></svg>
+      <h1 id="cloud-heading">やりくり家計簿</h1>
+    </div>
     <p id="cloud-message" role="status">クラウドのデータを確認しています…</p>
     <form id="cloud-login" hidden>
       <label>メールアドレス<input id="cloud-email" type="email" autocomplete="username" required></label>
       <label>パスワード<input id="cloud-password" type="password" autocomplete="current-password" required></label>
-      <button type="submit">Astraと同じアカウントでログイン</button>
+      <button type="submit">ログイン</button>
     </form>
     <div id="cloud-migration" hidden>
       <button id="cloud-import" type="button">この端末の家計簿をクラウドへ移行</button>
@@ -1440,7 +1377,7 @@
     </div>
     <noscript>利用にはJavaScriptを有効にしてください。元のデータは保持されています。</noscript>
   </section>
-  <div id="cloud-tools">
+  <div id="cloud-tools" aria-label="Astraとの同期" role="group">
     <span id="cloud-status" role="status">読み込み中…</span>
     <button id="cloud-retry" type="button" hidden>再接続</button>
     <button id="cloud-refresh" type="button" hidden>最新を読み込む</button>
@@ -1732,7 +1669,7 @@ window.YarikuriCloud.ready.then(function () {
     var end = new Date(parts[0], parts[1] - 1 + (dueDay < parts[2] ? 1 : 0) + c.installmentRemaining - 1 + (c.paid ? 1 : 0), 1);
     return 'あと' + c.installmentRemaining + '回 · 全' + c.installmentTotal + '回 · ' + end.getFullYear() + '年' + (end.getMonth() + 1) + '月 完済予定';
   }
-  function installmentHTML(c) { return isInstallment(c) ? '<span class="installment-note">' + esc(installmentLabel(c)) + '</span>' : ''; }
+  function installmentHTML(c) { return isInstallment(c) ? '<span class="installment-note">' + esc(installmentLabel(c)).replace(/ · (\d+年)/, '<br>$1') + '</span>' : ''; }
 
   /** 確定額 − 予想額。未確定なら null */
   function actualDiff(c) { return hasActual(c) ? c.actual - c.amount : null; }
@@ -2145,18 +2082,19 @@ window.YarikuriCloud.ready.then(function () {
     if (amountEl.textContent !== nextAmount && amountEl.animate && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       amountEl.animate([{ opacity: 0.65, transform: 'translateY(2px)' }, { opacity: 1, transform: 'none' }], { duration: 200, easing: 'ease-out' });
     }
+    amountEl.classList.toggle('long', nextAmount.length > 10);
+    amountEl.classList.toggle('extra-long', nextAmount.length > 14);
     amountEl.textContent = nextAmount;
 
+    document.getElementById('hero-status').innerHTML = c.empty ? '' : statusPillHTML(short ? 'tight' : statusOf(c.spendable));
     if (c.empty) {
       detail.innerHTML = '<p class="hero-hint">今持っているお金を入力すると自動で計算されます</p>';
     } else if (short) {
       detail.innerHTML =
-        statusPillHTML('tight') +
-        '<div><span class="shortage">固定費に対して ' + yen(-c.spendable) + ' 不足しています</span></div>';
+        '<div><span class="shortage">支払いに対して ' + yen(-c.spendable) + ' 不足しています</span></div>';
     } else {
       var excluded = hasExcluded();
       detail.innerHTML =
-        statusPillHTML(statusOf(c.spendable)) +
         '<div class="breakdown">' +
           (excluded
             ? '<div class="breakdown-row"><span class="k">総資産</span><span class="v">' + yen(c.assets) + '</span></div>' +
@@ -2187,7 +2125,7 @@ window.YarikuriCloud.ready.then(function () {
       return;
     }
 
-    var check = '<svg viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 10.5l3.5 3.5 7.5-8.5"></path></svg>';
+    var check = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 10.5l3.5 3.5 7.5-8.5"></path></svg>';
     var rows = sorted().map(function (c) {
       var variable = c.variable === true;
       var fixedNow = hasActual(c);
@@ -2216,7 +2154,7 @@ window.YarikuriCloud.ready.then(function () {
 
       return '<li><div class="cost-row-wrap">' +
         '<button class="cost-row" ' + (isInstallmentComplete(c) && !c.paid ? 'disabled ' : '') + 'data-toggle="' + c.id + '" aria-pressed="' + c.paid + '" ' +
-          'aria-label="' + esc(c.name) + ' を' + (c.paid ? '未払い' : '支払い済み') + 'にする">' +
+          'aria-description="' + esc(c.name) + ' を' + (c.paid ? '未払い' : '支払い済み') + 'にする">' +
           '<span class="checkmark">' + check + '</span>' +
           '<span class="cost-main">' +
             '<span class="cost-name">' + (variable ? moneyIconHTML('info') + ' ' : '') + esc(c.name) + tag + '</span>' +
@@ -2280,7 +2218,7 @@ window.YarikuriCloud.ready.then(function () {
     document.getElementById('recap-assets').textContent = yen(rec.assets);
     document.getElementById('recap-fixed').textContent = yen(rec.fixedCosts);
     document.getElementById('recap-note').innerHTML = mood.note;
-    document.getElementById('sheet-recap').hidden = false;
+    openSheet('sheet-recap');
   }
 
   function renderHistory() {
@@ -2303,7 +2241,7 @@ window.YarikuriCloud.ready.then(function () {
   }
 
   document.getElementById('recap-close').addEventListener('click', function () {
-    document.getElementById('sheet-recap').hidden = true;
+    closeSheet('sheet-recap');
   });
 
   /** 「いつもより高い」カード。色だけでなく金額と平均を文言で示す */
@@ -2359,10 +2297,10 @@ window.YarikuriCloud.ready.then(function () {
         : '実際に貯金できた額を入力できます';
       note.style.color = '';
     } else if (s.diff > 0) {
-      note.textContent = '🎉 目標より ' + yen(s.diff) + ' 多く貯金できました';
+      note.textContent = '目標より ' + yen(s.diff) + ' 多く貯金できました';
       note.style.color = 'var(--accent-ink)';
     } else if (s.diff === 0) {
-      note.textContent = '🎉 貯金目標を達成しました';
+      note.textContent = '貯金目標を達成しました';
       note.style.color = 'var(--accent-ink)';
     } else {
       note.textContent = '目標より ' + yen(-s.diff) + ' 少なめです';
@@ -2383,7 +2321,7 @@ window.YarikuriCloud.ready.then(function () {
       return;
     }
     var rows = sorted().filter(function (c) { return !isInstallmentComplete(c); }).map(function (c) {
-      var label = (c.variable ? '⚡ ' : '') + esc(c.name) +
+      var label = (c.variable ? '変動・' : '') + esc(c.name) +
         (c.variable ? (hasActual(c) ? '（確定）' : '（予想）') : '');
       return '<div class="auto-row"><span class="k">' + label + '</span>' +
         '<span class="v">' + yen(effAmount(c)) + '</span></div>';
@@ -2571,8 +2509,7 @@ window.YarikuriCloud.ready.then(function () {
     paidBtn.hidden = !item;
     if (item) paidBtn.textContent = item.paid ? '未払いに戻す' : '支払い済みにする';
     renderPlannedDiff();
-    document.getElementById('sheet-planned').hidden = false;
-    pName.focus();
+    openSheet('sheet-planned', pName);
   }
   pAmount.addEventListener('input', function () {
     var raw = digitsOnly(pAmount.value);
@@ -2635,8 +2572,7 @@ window.YarikuriCloud.ready.then(function () {
     document.getElementById('cat-delete').hidden = !cat;
     cName.value = cat ? cat.name : '';
     cEmoji.value = cat ? (cat.emoji || '') : '📦';
-    document.getElementById('sheet-cat').hidden = false;
-    cName.focus();
+    openSheet('sheet-cat', cName);
   }
   document.getElementById('cat-add').addEventListener('click', function () { openCat(null); });
   document.getElementById('cat-save').addEventListener('click', function () {
@@ -2690,8 +2626,7 @@ window.YarikuriCloud.ready.then(function () {
     eAmount.value = item ? item.amount.toLocaleString('ja-JP') : '';
     eDate.value = item ? item.date : todayISO();
     eMemo.value = item ? item.memo : '';
-    document.getElementById('sheet-expense').hidden = false;
-    eAmount.focus();
+    openSheet('sheet-expense', eAmount);
   }
   eAmount.addEventListener('input', function () {
     var raw = digitsOnly(eAmount.value);
@@ -2855,11 +2790,11 @@ window.YarikuriCloud.ready.then(function () {
       } else if (diff > 0) {
         lines.push({
           emoji: '🎉', label: '結果',
-          text: '貯金 ' + yen(actual) + '。目標より ' + yen(diff) + ' 多く貯金できました 🎉',
+          text: '貯金 ' + yen(actual) + '。目標より ' + yen(diff) + ' 多く貯金できました',
           tone: 'good'
         });
       } else if (diff === 0) {
-        lines.push({ emoji: '🎉', label: '結果', text: '貯金目標 ' + yen(goal) + ' を達成 🎉', tone: 'good' });
+        lines.push({ emoji: '🎉', label: '結果', text: '貯金目標 ' + yen(goal) + ' を達成', tone: 'good' });
       } else {
         lines.push({
           emoji: '💪', label: '結果',
@@ -2883,7 +2818,7 @@ window.YarikuriCloud.ready.then(function () {
       ? '<p class="auto-empty">給料や支出を記録すると、その月の変化をまとめます</p>'
       : lines.map(function (l) {
           return '<div class="review-line ' + l.tone + '">' +
-            '<span class="review-emoji" aria-hidden="true">' + moneyIconHTML('review') + '</span>' +
+            '<span class="review-emoji" aria-hidden="true">' + moneyIconHTML(l.tone === 'good' ? 'check' : l.tone === 'warn' ? 'info' : 'review') + '</span>' +
             '<div><p class="review-label">' + esc(l.label) + '</p>' +
             '<p class="review-text">' + esc(l.text) + '</p></div></div>';
         }).join('');
@@ -2922,7 +2857,7 @@ window.YarikuriCloud.ready.then(function () {
     }).join('');
   }
 
-  /** 月ごとの生活費（単一系列の縦棒）。最大値を基準に高さを決める */
+  /** 月ごとの生活費（単一系列の横棒）。最大値を基準に高さを決める */
   function renderReviewTrend(m) {
     var months = reviewMonthList().slice(0, 6).reverse();
     var vals = months.map(function (x) { return { month: x, value: spentInMonth(x) }; });
@@ -2930,15 +2865,10 @@ window.YarikuriCloud.ready.then(function () {
     document.getElementById('trend-caption').textContent =
       vals.some(function (v) { return v.value > 0; }) ? '記録した支出の合計です' : 'まだ支出の記録がありません';
     document.getElementById('review-trend').innerHTML = vals.map(function (v) {
-      var h = Math.max(3, Math.round(v.value / max * 92));
-      var cls = v.month === m ? ' is-current' : (v.value === 0 ? ' is-dim' : '');
-      return '<div class="trend-col' + cls + '">' +
-        (v.value > 0 ? '<span class="trend-val">' + yen(v.value) + '</span>' : '') +
-        '<div class="trend-bar" style="height:' + h + 'px;"></div></div>';
-    }).join('');
-    document.getElementById('review-trend-x').innerHTML = vals.map(function (v) {
-      return '<div class="trend-col"><span class="trend-x">' +
-        parseInt(v.month.split('-')[1], 10) + '月</span></div>';
+      var width = v.value / max * 100;
+      return '<div class="chart-row' + (v.month === m ? ' is-current' : '') + '">' +
+        '<span>' + monthLabel(v.month) + (v.month === m ? '・選択中' : '') + '</span><b>' + yen(v.value) + '</b>' +
+        '<div class="meter" aria-hidden="true"><i style="width:' + width + '%"></i></div></div>';
     }).join('');
   }
 
@@ -3154,10 +3084,9 @@ window.YarikuriCloud.ready.then(function () {
     var pct = Math.min(100, Math.round(info.ratio * 100));
     var t = PACE_TEXT[info.pace];
     box.innerHTML =
-      '<p class="rm-kicker">次の目標</p>' +
-      '<p class="rm-when">' + monthLabel(info.goal.month) + 'まで</p>' +
-      '<p class="rm-target serif-num">' + yen(info.goal.amount) + '</p>' +
+      '<div class="goal-head"><span>次の目標</span><span>' + monthLabel(info.goal.month) + 'まで</span></div>' +
       '<p class="rm-name">' + esc(info.goal.name) + '</p>' +
+      '<p class="rm-target serif-num">' + yen(info.goal.amount) + '</p>' +
       '<div class="rm-bar' + (info.pace === 'done' ? ' is-done' : '') + '" role="img" ' +
         'aria-label="目標 ' + yen(info.goal.amount) + ' のうち ' + yen(info.current) + ' 達成">' +
         '<i style="width:' + pct + '%;"></i></div>' +
@@ -3169,13 +3098,16 @@ window.YarikuriCloud.ready.then(function () {
       '</div>' +
       '<div><span class="rm-pace ' + info.pace + '">' + moneyIconHTML(info.pace === 'done' ? 'check' : 'roadmap') + ' ' + t.label + '</span></div>' +
       '<p class="rm-note">' + t.note + '</p>' +
-      (info.remaining > 0
-        ? '<p class="rm-permonth">' + (info.perMonth === null ? '今月中にあと <b>' + yen(info.remaining) : '目標達成には、ここから月平均 <b>' + yen(info.perMonth)) + '</b></p>'
-        : '') +
-      (info.monthlySaving !== null ? '<p class="rm-note">現在の貯金予定　月 ' + yen(info.monthlySaving) + '</p>' : '') +
+      '<div class="forecast">' +
+      (info.remaining > 0 ? forecastRow(info.perMonth === null ? '今月中にあと' : '達成に必要な月平均', yen(info.perMonth === null ? info.remaining : info.perMonth)) : '') +
+      (info.monthlySaving !== null ? forecastRow('毎月の貯金予定', yen(info.monthlySaving)) : '') +
       (info.remaining > 0 && info.monthlyMargin !== null
-        ? '<p class="rm-note">' + (info.monthlyMargin >= 0 ? '余裕：+' : '必要な上乗せ：+') + yen(Math.abs(info.monthlyMargin)) + ' / 月</p>' : '') +
-      (info.projected !== null ? '<p class="rm-note">このままなら目標時点の予想残高：約 ' + yen(info.projected) + '</p>' : '');
+        ? forecastRow(info.monthlyMargin >= 0 ? '月の余裕' : '月の上乗せが必要', '+' + yen(Math.abs(info.monthlyMargin))) : '') +
+      (info.projected !== null ? forecastRow('期限時点の予想残高', '約 ' + yen(info.projected), true) : '') + '</div>';
+  }
+
+  function forecastRow(label, value, total) {
+    return '<p' + (total ? ' class="projected"' : '') + '><span>' + label + '</span><b>' + value + '</b></p>';
   }
 
   function renderRoadmapTimeline() {
@@ -3247,7 +3179,7 @@ window.YarikuriCloud.ready.then(function () {
     card.innerHTML =
       '<div class="rm-mini-head">' +
         '<p class="card-title">次の貯金目標</p>' +
-        '<span class="bud-more">ロードマップを見る →</span>' +
+        '<span class="bud-more">目標へ ›</span>' +
       '</div>' +
       '<div class="rm-mini-row">' +
         '<span class="k">' + monthLabel(info.goal.month) + '</span>' +
@@ -3296,8 +3228,7 @@ window.YarikuriCloud.ready.then(function () {
     rmMonth.value = item ? item.month : thisMonth();
     rmAmount.value = item ? item.amount.toLocaleString('ja-JP') : '';
     rmAfter.value = item && typeof item.after === 'number' ? item.after.toLocaleString('ja-JP') : '';
-    document.getElementById('sheet-rm').hidden = false;
-    rmName.focus();
+    openSheet('sheet-rm', rmName);
   }
   [rmAmount, rmAfter].forEach(function (el) {
     el.addEventListener('input', function () {
@@ -3370,7 +3301,7 @@ window.YarikuriCloud.ready.then(function () {
   }
   document.getElementById('rm-settings').addEventListener('click', function () {
     renderRmSource();
-    document.getElementById('sheet-rm-source').hidden = false;
+    openSheet('sheet-rm-source');
   });
   document.getElementById('rm-source-seg').addEventListener('click', function (e) {
     var b = e.target.closest('[data-rmsrc]');
@@ -3530,8 +3461,7 @@ window.YarikuriCloud.ready.then(function () {
     accNameInput.value = acc ? acc.name : '';
     accAmountInput.value = acc && acc.amount !== '' ? accAmount(acc).toLocaleString('ja-JP') : '';
     validateAccForm();
-    document.getElementById('sheet-acc').hidden = false;
-    accNameInput.focus();
+    openSheet('sheet-acc', accNameInput);
   }
 
   accNameInput.addEventListener('input', validateAccForm);
@@ -3563,7 +3493,7 @@ window.YarikuriCloud.ready.then(function () {
     document.getElementById('acc-del-name').textContent = acc.name;
     document.getElementById('acc-del-detail').textContent =
       acc.amount === '' ? '残高は未入力' : '残高 ' + yen(accAmount(acc));
-    document.getElementById('sheet-acc-delete').hidden = false;
+    openSheet('sheet-acc-delete');
   }
   document.getElementById('acc-del-confirm').addEventListener('click', function () {
     var target = accounts.find(function (a) { return a.id === accDeleteId; });
@@ -3631,6 +3561,7 @@ window.YarikuriCloud.ready.then(function () {
   });
 
   function show(view) {
+    var fromPage = document.activeElement.closest('.app');
     if (VIEWS.indexOf(view) === -1) view = 'home';
     VIEWS.forEach(function (v) {
       document.getElementById('view-' + v).hidden = v !== view;
@@ -3646,6 +3577,11 @@ window.YarikuriCloud.ready.then(function () {
     else if (view === 'review') renderReview();
     else renderSettings();
     window.scrollTo(0, 0);
+    if (fromPage && !fromPage.contains(document.activeElement)) {
+      var title = document.querySelector('#view-' + view + ' h1');
+      title.tabIndex = -1;
+      title.focus({ preventScroll: true });
+    }
   }
 
   document.getElementById('tabbar').addEventListener('click', function (e) {
@@ -3733,10 +3669,53 @@ window.YarikuriCloud.ready.then(function () {
     applyPaymentType();
     applyKind(cost ? cost.variable === true : false);
     validateForm();
-    document.getElementById('sheet-form').hidden = false;
-    nameInput.focus();
+    openSheet('sheet-form');
   }
-  function closeSheet(id) { document.getElementById(id).hidden = true; }
+  // Only the visible sheet is interactive. Return to the invoking control on dismissal.
+  var sheetOrigin;
+  function openSheet(id, first) {
+    var overlay = document.getElementById(id);
+    var panel = overlay.querySelector('[role="dialog"]');
+    sheetOrigin = document.activeElement;
+    overlay.hidden = false;
+    panel.tabIndex = -1;
+    panel.scrollTop = 0;
+    (first || panel).focus({ preventScroll: true });
+  }
+  function closeSheet(id) {
+    var overlay = document.getElementById(id);
+    if (overlay.hidden) return;
+    overlay.hidden = true;
+    if (sheetOrigin && sheetOrigin.isConnected) sheetOrigin.focus({ preventScroll: true });
+  }
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Tab') return;
+    var panel = document.querySelector('.overlay:not([hidden]) [role="dialog"]');
+    if (!panel) return;
+    var items = Array.from(panel.querySelectorAll('input,select,button,textarea,a[href]')).filter(function (el) {
+      return !el.disabled && el.getClientRects().length;
+    });
+    var first = items[0], last = items[items.length - 1];
+    if (document.activeElement === panel || !panel.contains(document.activeElement) ||
+        document.activeElement === (e.shiftKey ? first : last)) {
+      e.preventDefault();
+      (e.shiftKey ? last : first)?.focus();
+    }
+  });
+  // Visual viewport shrinks when the iOS keyboard opens; the layout viewport need not.
+  if (window.visualViewport) {
+    var viewport = window.visualViewport;
+    function alignViewport() {
+      var keyboard = viewport.scale === 1 && innerHeight - viewport.height > 100;
+      document.body.classList.toggle('typing', keyboard);
+      document.body.style.setProperty('--visible-height', keyboard ? viewport.height + 'px' : '100dvh');
+      document.body.style.setProperty('--visible-top', keyboard ? viewport.offsetTop + 'px' : '0px');
+    }
+    viewport.addEventListener('resize', alignViewport);
+    viewport.addEventListener('scroll', function () {
+      if (document.body.classList.contains('typing')) alignViewport();
+    });
+  }
 
   function amountValue() {
     var raw = digitsOnly(amountInput.value);
@@ -3805,7 +3784,7 @@ window.YarikuriCloud.ready.then(function () {
     // 変動費は「請求額」、固定費は割り勘などを想定して「実際に払った額」
     document.getElementById('actual-title').textContent =
       cost.variable ? '請求額を入力' : '実際に払った額を入力';
-    document.getElementById('actual-name').textContent = (cost.variable ? '⚡ ' : '') + cost.name;
+    document.getElementById('actual-name').textContent = (cost.variable ? '変動・' : '') + cost.name;
     document.getElementById('actual-sub').textContent =
       (cost.variable ? '予想 ' : '登録額 ') + yen(cost.amount) + '・毎月' + cost.payDay + '日';
     document.getElementById('actual-label').textContent =
@@ -3814,8 +3793,7 @@ window.YarikuriCloud.ready.then(function () {
       cost.variable ? '未確定に戻す' : '登録額に戻す';
     actualInput.value = hasActual(cost) ? cost.actual.toLocaleString('ja-JP') : '';
     renderActualDiff();
-    document.getElementById('sheet-actual').hidden = false;
-    actualInput.focus();
+    openSheet('sheet-actual', actualInput);
   }
 
   actualInput.addEventListener('input', function () {
@@ -3854,7 +3832,7 @@ window.YarikuriCloud.ready.then(function () {
     deleteId = cost.id;
     document.getElementById('del-name').textContent = cost.name;
     document.getElementById('del-detail').textContent = yen(cost.amount) + '・毎月' + cost.payDay + '日';
-    document.getElementById('sheet-delete').hidden = false;
+    openSheet('sheet-delete');
   }
   document.getElementById('del-confirm').addEventListener('click', function () {
     var target = costs.find(function (c) { return c.id === deleteId; });
@@ -4016,7 +3994,7 @@ window.YarikuriCloud.ready.then(function () {
 
     if (t.dataset && t.dataset.nav) { show(t.dataset.nav); return; }
     if (t.dataset && t.dataset.close) { closeSheet(t.dataset.close); return; }
-    if (t.classList.contains('overlay') && e.target === t) { t.hidden = true; return; }
+    if (t.classList.contains('overlay') && e.target === t) { closeSheet(t.id); return; }
 
     if (t.dataset && t.dataset.toggle) {
       costs = costs.map(function (c) {
@@ -4070,6 +4048,16 @@ window.YarikuriCloud.ready.then(function () {
     document.getElementById('reset-banner').hidden = true;
   });
 
+  var syncStatus = document.getElementById('cloud-status');
+  var notice = document.getElementById('sync-notice');
+  var noticeTimer;
+  new MutationObserver(function () {
+    clearTimeout(noticeTimer);
+    notice.textContent = syncStatus.textContent;
+    notice.hidden = false;
+    notice.classList.toggle('synced', notice.textContent === 'Astraと同期済み');
+    noticeTimer = setTimeout(function () { notice.hidden = true; }, 2600);
+  }).observe(syncStatus, { childList: true });
   if (!storageOk) showStorageWarn();
   show('home');
 

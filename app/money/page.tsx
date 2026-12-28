@@ -50,7 +50,7 @@ import BottomSheet from '@/components/ui/BottomSheet';
 function StatusPill({ color, bg, label }: { color: string; bg: string; label: string }) {
   return (
     <span
-      className="inline-flex items-center gap-1.5 mt-2.5 px-4 py-1.5 rounded-full text-xs font-bold"
+      className="status-pill inline-flex items-center gap-1.5 rounded-full"
       style={{ background: bg, color }}
     >
       <span className="w-2 h-2 rounded-full" style={{ background: color }} aria-hidden="true" />
@@ -146,6 +146,7 @@ export default function MoneyPage() {
   // 所持金が未入力のときは結果を 0 円として扱う
   const spendable = balanceEmpty ? 0 : balance - unpaid - unpaidPlanned;
   const isShort = !balanceEmpty && spendable < 0;
+  const displayAmount = formatYenSigned(spendable);
   const heroMeta = STATUS_META[isShort ? 'tight' : statusOf(spendable)];
 
   // 買う前にチェック（購入シミュレーション）
@@ -193,7 +194,6 @@ export default function MoneyPage() {
       {/* Header */}
       <div className="money-header">
         <div className="anim-fadeIn">
-          <p className="text-[11px] font-medium tracking-widest uppercase" style={{ color: 'var(--muted)' }}>Money</p>
           <h1 className="text-2xl font-semibold mt-0.5" style={{ color: 'var(--ink)' }}>やりくり電卓</h1>
         </div>
         <Link
@@ -207,7 +207,7 @@ export default function MoneyPage() {
 
       <MoneyTabs />
 
-      <div className="money-content px-4 space-y-4">
+      <div className="money-content dashboard">
         {/* 月替わりリセットの通知 */}
         {showResetNotice && (
           <div className="card p-4 anim-fadeIn" role="status">
@@ -235,330 +235,316 @@ export default function MoneyPage() {
           </div>
         )}
 
-        {/* 使っていいお金（最重要表示・残額に応じて色分け） */}
-        <div
-          className="card money-hero p-6 anim-scaleIn"
-          style={{
-            background: balanceEmpty
-              ? `linear-gradient(165deg, ${MONEY_ACCENT_BG}, var(--surface) 60%)`
-              : `linear-gradient(165deg, ${heroMeta.bg}, var(--surface) 60%)`,
-          }}
-        >
-          {/* 給料日チップ（タップで設定へ） */}
-          <div className="money-payday mb-3">
-            {!paydayInfo ? (
-              <Link
-                href="/money/settings"
-                className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-semibold active:scale-95 transition-transform"
-                style={{ border: '1.5px dashed var(--line)', color: 'var(--muted)' }}
-              >
-                <MoneyIcon name="budget" /> 給料日を設定する
-              </Link>
-            ) : paydayInfo.days === 0 ? (
-              <Link
-                href="/money/settings"
-                className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-bold active:scale-95 transition-transform"
-                style={{ background: MONEY_ACCENT_BG, color: MONEY_ACCENT }}
-              >
-                <MoneyIcon name="check" /> 今日は給料日！
-              </Link>
-            ) : (
-              <Link
-                href="/money/settings"
-                className="inline-flex items-center gap-1 px-4 py-1.5 rounded-full text-xs font-semibold active:scale-95 transition-transform"
-                style={{ background: 'var(--surface-2)', color: 'var(--sub)' }}
-              >
-                <MoneyIcon name="balance" /> 給料日 {paydayLabel(paydayInfo)} まで
-                <b style={{ color: 'var(--ink)' }}>あと{paydayInfo.days}日</b>
-              </Link>
-            )}
-          </div>
-          <p className="money-hero-label" style={{ color: 'var(--sub)' }}>
-            使っていいお金
-          </p>
-          <p
-            className="money-hero-amount leading-tight font-semibold font-serif-num mt-1"
-            style={{ color: balanceEmpty ? 'var(--ink)' : heroMeta.color, letterSpacing: '-0.03em' }}
-          >
-            <span key={spendable} className="money-number">{formatYenSigned(spendable)}</span>
-          </p>
-
-          {balanceEmpty ? (
-            <p className="text-xs mt-2" style={{ color: 'var(--muted)' }}>
-              今持っているお金を入力すると自動で計算されます
-            </p>
-          ) : isShort ? (
-            <>
-              <div>
-                <StatusPill color={heroMeta.color} bg={heroMeta.bg} label={heroMeta.label} />
-              </div>
-              <div
-                className="inline-block mt-2 px-4 py-2 rounded-full text-xs font-medium"
-                style={{ background: MONEY_DANGER_BG, color: MONEY_DANGER }}
-              >
-                固定費に対して {formatYen(-spendable)} 不足しています
-              </div>
-            </>
-          ) : (
-            <>
-              <div>
-                <StatusPill color={heroMeta.color} bg={heroMeta.bg} label={heroMeta.label} />
-              </div>
-              <div className="money-hero-details mt-4 pt-3 space-y-1.5" style={{ borderTop: '1px solid var(--line)' }}>
-                {hasExcluded ? (
-                  <>
-                    <div className="flex justify-between text-sm">
-                      <span style={{ color: 'var(--sub)' }}>総資産</span>
-                      <span className="font-medium" style={{ color: 'var(--ink)' }}>{formatYen(assets)}</span>
-                    </div>
-                    <div className="flex justify-between text-sm">
-                      <span style={{ color: 'var(--sub)' }}>予算対象残高</span>
-                      <span className="font-medium" style={{ color: 'var(--ink)' }}>{formatYen(balance)}</span>
-                    </div>
-                  </>
-                ) : (
-                  <div className="flex justify-between text-sm">
-                    <span style={{ color: 'var(--sub)' }}>今持っているお金</span>
-                    <span className="font-medium" style={{ color: 'var(--ink)' }}>{formatYen(balance)}</span>
-                  </div>
-                )}
-                <div className="flex justify-between text-sm">
-                  <span style={{ color: 'var(--sub)' }}>未払いの固定費</span>
-                  <span className="font-medium" style={{ color: 'var(--ink)' }}>−{formatYen(unpaid)}</span>
-                </div>
-                {unpaidPlanned > 0 && (
-                  <div className="flex justify-between text-sm">
-                    <span style={{ color: 'var(--sub)' }}>未払いの予定支出</span>
-                    <span className="font-medium" style={{ color: 'var(--ink)' }}>−{formatYen(unpaidPlanned)}</span>
-                  </div>
-                )}
-              </div>
-            </>
-          )}
-
-          {/* 色の意味の凡例 */}
-          <div className="flex justify-center flex-wrap gap-x-3 gap-y-1 mt-4" aria-hidden="true">
-            {(['safe', 'warn', 'tight'] as const).map(key => (
-              <span key={key} className="inline-flex items-center gap-1 text-[10.5px]" style={{ color: 'var(--muted)' }}>
-                <span className="w-[7px] h-[7px] rounded-full" style={{ background: STATUS_META[key].color }} />
-                {STATUS_META[key].label}
-                {key === 'safe' ? ' 3万円〜' : key === 'warn' ? ' 1〜3万円' : ' 1万円未満'}
-              </span>
-            ))}
-          </div>
-        </div>
-
-        {/* 買う前にチェック（購入シミュレーション） */}
-        <div className="card p-5 anim-fadeInUp">
-          <label htmlFor="sim-price" className="field-label">買う前にチェック</label>
-          <div className="money-sim-row">
-            <div className="relative flex-1 min-w-0">
-              <span className="absolute left-4 top-1/2 -translate-y-1/2 text-sm" style={{ color: 'var(--muted)' }}>¥</span>
-              <input
-                id="sim-price"
-                type="text"
-                inputMode="numeric"
-                autoComplete="off"
-                value={simRaw === '' ? '' : simPrice.toLocaleString('ja-JP')}
-                onChange={e => {
-                  const raw = digitsOnly(e.target.value);
-                  setSimRaw(raw);
-                  if (raw === '') setSimOpen(false);
-                }}
-                onKeyDown={e => {
-                  if (e.key === 'Enter' && simPrice > 0) {
-                    if (balanceEmpty) showToast('先に「今持っているお金」を入力してください');
-                    else setSimOpen(true);
-                  }
-                }}
-                placeholder="購入予定の金額"
-                className="input pl-8"
-              />
+        <div className="wallet-column">
+          {/* 使っていいお金（最重要表示・残額に応じて色分け） */}
+          <div className="card money-hero">
+            <div className="hero-top">
+              <p className="hero-label">使っていいお金</p>
+              {!balanceEmpty && <StatusPill color={heroMeta.color} bg={heroMeta.bg} label={heroMeta.label} />}
             </div>
-            <button
-              onClick={() => {
-                if (balanceEmpty) {
-                  showToast('先に「今持っているお金」を入力してください');
-                  return;
-                }
-                setSimOpen(true);
-              }}
-              disabled={simPrice <= 0}
-              className="px-5 rounded-xl text-sm font-bold text-white shrink-0 active:scale-95 transition-transform disabled:opacity-40"
-              style={{ background: MONEY_ACCENT }}
-            >
-              計算
-            </button>
-          </div>
-
-          {simVisible && (
-            <div
-              className="money-sim-result mt-4 pt-3.5 text-center"
-              role="status"
-              style={{ borderTop: '1.5px dashed rgba(28,18,12,0.09)' }}
-            >
-              <p className="text-xs font-medium tracking-wider" style={{ color: 'var(--sub)' }}>
-                購入後の使っていいお金
-              </p>
-              <p
-                className="text-[32px] leading-snug font-semibold font-serif-num mt-0.5"
-                style={{ color: simMeta.color }}
-              >
-                {formatYenSigned(simAfter)}
-              </p>
-              <span
-                className="inline-block mt-2 px-4 py-1.5 rounded-full text-xs font-semibold"
-                style={{ background: simMeta.bg, color: simMeta.color }}
-              >
-                {simVerdict}
-              </span>
-            </div>
-          )}
-        </div>
-
-        {/* いつもより多めの支出（色だけでなく金額と平均を文言で示す） */}
-        {alerts.length > 0 && (
-          <div className="rounded-[18px] px-4 py-4 anim-fadeInUp" style={{ background: 'var(--warn-soft)' }}>
-            <p className="text-xs font-bold mb-2.5" style={{ color: 'var(--warn)' }}>
-              <MoneyIcon name="review" /> いつもより多めの支出があります
+            <p className={`amount font-serif-num money-hero-amount ${displayAmount.length > 14 ? 'extra-long' : displayAmount.length > 10 ? 'long' : ''}`}>
+              <span key={spendable} className="money-number">{displayAmount}</span>
             </p>
-            {alerts.slice(0, 3).map((a, i) => (
-              <div
-                key={a.category.id}
-                className="py-2"
-                style={{ borderTop: i === 0 ? 'none' : '1px solid rgba(168,119,14,0.18)', paddingTop: i === 0 ? 0 : undefined }}
-              >
-                <p className="text-[13px] font-bold" style={{ color: 'var(--ink)' }}>
-                  <MoneyIcon name="category" /> {a.category.name}
-                </p>
-                <p className="text-[11px] mt-0.5" style={{ color: 'var(--sub)', fontVariantNumeric: 'tabular-nums' }}>
-                  普段の月平均 {formatYen(a.average)}（{a.months}か月）／今月 {formatYen(a.current)}
-                </p>
-                <p className="text-xs font-bold mt-0.5" style={{ color: 'var(--warn)' }}>
-                  いつもより約 {formatYen(a.diff)} 多め
-                </p>
-              </div>
-            ))}
-          </div>
-        )}
-
-        {/* 今月のお金（月予算の要約） */}
-        <Link href="/money/budget" className="block card card-hover p-5 anim-fadeInUp active:scale-[0.985]">
-          <div className="flex items-center justify-between mb-3">
-            <p className="text-sm font-medium" style={{ color: 'var(--sub)' }}>今月のお金</p>
-            <span className="text-[11px] font-bold" style={{ color: MONEY_ACCENT }}>開く →</span>
-          </div>
-
-          {!planBreakdown || planBreakdown.income === 0 ? (
-            <p className="text-xs text-center leading-relaxed py-1.5" style={{ color: 'var(--muted)' }}>
-              給料を入力すると、貯金・固定費・予定支出を差し引いた<br />生活費の予算を計算します
-            </p>
-          ) : (
-            <>
-              <BudgetBars {...planBreakdown} />
-              {[
-                { k: '給料', v: formatYen(planBreakdown.income) },
-                { k: '貯金確保', v: `−${formatYen(planBreakdown.saving)}` },
-                { k: '固定費確保', v: `−${formatYen(planBreakdown.fixed)}` },
-                ...(planBreakdown.planned > 0
-                  ? [{ k: '予定支出確保', v: `−${formatYen(planBreakdown.planned)}` }]
-                  : []),
-              ].map(row => (
-                <div key={row.k} className="flex justify-between items-baseline py-1">
-                  <span className="text-[12.5px]" style={{ color: 'var(--sub)' }}>{row.k}</span>
-                  <span className="text-[13px] font-semibold" style={{ color: 'var(--ink)', fontVariantNumeric: 'tabular-nums' }}>
-                    {row.v}
-                  </span>
-                </div>
-              ))}
-
-              <div
-                className="money-living flex justify-between items-baseline mt-2.5 pt-3"
-                style={{ borderTop: '1px solid var(--line)' }}
-              >
-                <span className="text-[13px] font-bold" style={{ color: 'var(--ink)' }}>生活費予算</span>
-                <span
-                  className="text-2xl font-semibold font-serif-num"
-                  style={{ color: planBreakdown.living < 0 ? MONEY_DANGER : MONEY_ACCENT }}
+            {/* 給料日チップ（タップで設定へ） */}
+            <div className="money-payday mb-3">
+              {!paydayInfo ? (
+                <Link
+                  href="/money/settings"
+                  className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-semibold active:scale-95 transition-transform"
+                  style={{ border: '1.5px dashed var(--line)', color: 'var(--muted)' }}
                 >
-                  {formatYenSigned(planBreakdown.living)}
-                </span>
-              </div>
-
-              {plan && plan.categories.some(c => c.amount > 0) && (
-                <div className="flex flex-wrap gap-x-3 gap-y-1.5 mt-3">
-                  {plan.categories
-                    .filter(c => c.amount > 0)
-                    .sort((a, c) => c.amount - a.amount)
-                    .slice(0, 3)
-                    .map(c => (
-                      <span key={c.id} className="text-[11px]" style={{ color: 'var(--muted)', fontVariantNumeric: 'tabular-nums' }}>
-                        <MoneyIcon name="category" /> {c.name} {formatYen(c.amount)}
-                      </span>
-                    ))}
-                  <span className="text-[11px] font-bold" style={{ color: MONEY_ACCENT }}>その他を見る →</span>
-                </div>
+                  <MoneyIcon name="budget" /> 給料日を設定する
+                </Link>
+              ) : paydayInfo.days === 0 ? (
+                <Link
+                  href="/money/settings"
+                  className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-bold active:scale-95 transition-transform"
+                  style={{ background: MONEY_ACCENT_BG, color: MONEY_ACCENT }}
+                >
+                  <MoneyIcon name="check" /> 今日は給料日！
+                </Link>
+              ) : (
+                <Link
+                  href="/money/settings"
+                  className="inline-flex items-center gap-1 px-4 py-1.5 rounded-full text-xs font-semibold active:scale-95 transition-transform"
+                  style={{ background: 'var(--surface-2)', color: 'var(--sub)' }}
+                >
+                  <MoneyIcon name="budget" /> 給料日 {paydayLabel(paydayInfo)} まで
+                  <b style={{ color: 'var(--ink)' }}>あと{paydayInfo.days}日</b>
+                </Link>
               )}
-
-              {planBreakdown.over > 0 && (
+            </div>
+            {balanceEmpty ? (
+              <p className="text-xs mt-2" style={{ color: 'var(--muted)' }}>
+                今持っているお金を入力すると自動で計算されます
+              </p>
+            ) : isShort ? (
+              <>
                 <div
-                  className="mt-3 px-3.5 py-2.5 rounded-2xl text-center text-[12.5px] font-bold"
+                  className="inline-block mt-2 px-4 py-2 rounded-full text-xs font-medium"
                   style={{ background: MONEY_DANGER_BG, color: MONEY_DANGER }}
                 >
-                  予算を {formatYen(planBreakdown.over)} オーバーしています
+                  支払いに対して {formatYen(-spendable)} 不足しています
                 </div>
-              )}
-            </>
-          )}
-        </Link>
+              </>
+            ) : (
+              <>
+                <div className="money-hero-details mt-4 pt-3 space-y-1.5" style={{ borderTop: '1px solid var(--line)' }}>
+                  {hasExcluded ? (
+                    <>
+                      <div className="flex justify-between text-sm">
+                        <span style={{ color: 'var(--sub)' }}>総資産</span>
+                        <span className="font-medium" style={{ color: 'var(--ink)' }}>{formatYen(assets)}</span>
+                      </div>
+                      <div className="flex justify-between text-sm">
+                        <span style={{ color: 'var(--sub)' }}>予算対象残高</span>
+                        <span className="font-medium" style={{ color: 'var(--ink)' }}>{formatYen(balance)}</span>
+                      </div>
+                    </>
+                  ) : (
+                    <div className="flex justify-between text-sm">
+                      <span style={{ color: 'var(--sub)' }}>今持っているお金</span>
+                      <span className="font-medium" style={{ color: 'var(--ink)' }}>{formatYen(balance)}</span>
+                    </div>
+                  )}
+                  <div className="flex justify-between text-sm">
+                    <span style={{ color: 'var(--sub)' }}>未払いの固定費</span>
+                    <span className="font-medium" style={{ color: 'var(--ink)' }}>−{formatYen(unpaid)}</span>
+                  </div>
+                  {unpaidPlanned > 0 && (
+                    <div className="flex justify-between text-sm">
+                      <span style={{ color: 'var(--sub)' }}>未払いの予定支出</span>
+                      <span className="font-medium" style={{ color: 'var(--ink)' }}>−{formatYen(unpaidPlanned)}</span>
+                    </div>
+                  )}
+                </div>
+              </>
+            )}
 
-        {/* 次の貯金目標（タップでロードマップへ） */}
-        {goalInfo && (
-          <Link
-            href="/money/roadmap"
-            className="block card card-hover p-5 anim-fadeInUp active:scale-[0.985]"
-          >
-            <div className="flex items-center justify-between mb-2.5">
-              <p className="text-sm font-medium" style={{ color: 'var(--sub)' }}>次の貯金目標</p>
-              <span className="text-[11px] font-bold" style={{ color: MONEY_ACCENT }}>ロードマップを見る →</span>
+            {/* 色の意味の凡例 */}
+            <div className="legend">
+              {(['safe','warn','tight'] as const).map(key => (
+                <span key={key}>
+                  <i style={{ background: STATUS_META[key].color }} />
+                  {STATUS_META[key].label}
+                  <span>{key === 'safe' ? '3万円〜' : key === 'warn' ? '1〜3万円' : '1万円未満'}</span>
+                </span>
+              ))}
             </div>
-            <div className="flex justify-between items-baseline">
-              <span className="text-[12.5px]" style={{ color: 'var(--sub)' }}>{formatMonthLabel(goalInfo.goal.month)}</span>
-              <span
-                className="text-[19px] font-bold font-serif-num"
-                style={{ color: 'var(--ink)', fontVariantNumeric: 'tabular-nums' }}
+          </div>
+
+          {/* 買う前にチェック（購入シミュレーション） */}
+          <div className="purchase">
+            <label htmlFor="sim-price" className="field-label">買う前にチェック</label>
+            <div className="money-sim-row">
+              <div className="relative flex-1 min-w-0">
+                <span className="absolute left-4 top-1/2 -translate-y-1/2 text-sm" style={{ color: 'var(--muted)' }}>¥</span>
+                <input
+                  id="sim-price"
+                  type="text"
+                  inputMode="numeric"
+                  autoComplete="off"
+                  value={simRaw === '' ? '' : simPrice.toLocaleString('ja-JP')}
+                  onChange={e => {
+                    const raw = digitsOnly(e.target.value);
+                    setSimRaw(raw);
+                    if (raw === '') setSimOpen(false);
+                  }}
+                  onKeyDown={e => {
+                    if (e.key === 'Enter' && simPrice > 0) {
+                      if (balanceEmpty) showToast('先に「今持っているお金」を入力してください');
+                      else setSimOpen(true);
+                    }
+                  }}
+                  placeholder="購入予定の金額"
+                  className="input pl-8"
+                />
+              </div>
+              <button
+                onClick={() => {
+                  if (balanceEmpty) {
+                    showToast('先に「今持っているお金」を入力してください');
+                    return;
+                  }
+                  setSimOpen(true);
+                }}
+                disabled={simPrice <= 0}
+                className="px-5 rounded-xl text-sm font-bold text-white shrink-0 active:scale-95 transition-transform disabled:opacity-40"
+                style={{ background: MONEY_ACCENT }}
               >
-                {formatMan(goalInfo.goal.amount)}
-              </span>
+                計算
+              </button>
             </div>
-            <div
-              className="h-2 rounded-[5px] overflow-hidden mt-[11px] mb-1.5"
-              style={{ background: 'var(--surface-2)' }}
-              role="img"
-              aria-label={`目標 ${formatYen(goalInfo.goal.amount)} のうち ${formatYen(goalInfo.current)} 達成`}
-            >
+
+            {simVisible && (
               <div
-                className="h-full rounded-[5px]"
-                style={{ width: `${Math.min(100, Math.round(goalInfo.ratio * 100))}%`, background: MONEY_ACCENT }}
-              />
-            </div>
-            <div className="flex justify-between items-baseline">
-              <span className="text-[12.5px]" style={{ color: 'var(--sub)' }}>現在 {formatYen(goalInfo.current)}</span>
-              <span
-                className="text-[13px] font-bold"
-                style={{ color: 'var(--ink)', fontVariantNumeric: 'tabular-nums' }}
+                className="money-sim-result mt-4 pt-3.5 text-center"
+                role="status"
+                style={{ borderTop: '1.5px dashed rgba(28,18,12,0.09)' }}
               >
-                あと {formatYen(goalInfo.remaining)}
-              </span>
-            </div>
-          </Link>
-        )}
+                <p className="text-xs font-medium tracking-wider" style={{ color: 'var(--sub)' }}>
+                  購入後の使っていいお金
+                </p>
+                <p
+                  className="text-[32px] leading-snug font-semibold font-serif-num mt-0.5"
+                  style={{ color: simMeta.color }}
+                >
+                  {formatYenSigned(simAfter)}
+                </p>
+                <span
+                  className="inline-block mt-2 px-4 py-1.5 rounded-full text-xs font-semibold"
+                  style={{ background: simMeta.bg, color: simMeta.color }}
+                >
+                  {simVerdict}
+                </span>
+              </div>
+            )}
+          </div>
 
+          {/* いつもより多めの支出（色だけでなく金額と平均を文言で示す） */}
+          {alerts.length > 0 && (
+            <div className="rounded-[18px] px-4 py-4 anim-fadeInUp" style={{ background: 'var(--warn-soft)' }}>
+              <p className="text-xs font-bold mb-2.5" style={{ color: 'var(--warn)' }}>
+                <MoneyIcon name="review" /> いつもより多めの支出があります
+              </p>
+              {alerts.slice(0, 3).map((a, i) => (
+                <div
+                  key={a.category.id}
+                  className="py-2"
+                  style={{ borderTop: i === 0 ? 'none' : '1px solid rgba(168,119,14,0.18)', paddingTop: i === 0 ? 0 : undefined }}
+                >
+                  <p className="text-[13px] font-bold" style={{ color: 'var(--ink)' }}>
+                    <MoneyIcon name="category" /> {a.category.name}
+                  </p>
+                  <p className="text-[11px] mt-0.5" style={{ color: 'var(--sub)', fontVariantNumeric: 'tabular-nums' }}>
+                    普段の月平均 {formatYen(a.average)}（{a.months}か月）／今月 {formatYen(a.current)}
+                  </p>
+                  <p className="text-xs font-bold mt-0.5" style={{ color: 'var(--warn)' }}>
+                    いつもより約 {formatYen(a.diff)} 多め
+                  </p>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+        <div className="plan-column">
+          {/* 今月のお金（月予算の要約） */}
+          <Link href="/money/budget" className="block card card-hover p-5 anim-fadeInUp active:scale-[0.985]">
+            <div className="flex items-center justify-between mb-3">
+              <p className="section-title">今月のお金</p>
+              <span className="text-[11px] font-bold" style={{ color: MONEY_ACCENT }}>予算へ ›</span>
+            </div>
+
+            {!planBreakdown || planBreakdown.income === 0 ? (
+              <p className="text-xs text-center leading-relaxed py-1.5" style={{ color: 'var(--muted)' }}>
+                給料を入力すると、貯金・固定費・予定支出を差し引いた<br />生活費の予算を計算します
+              </p>
+            ) : (
+              <>
+                <BudgetBars {...planBreakdown} />
+                {[
+                  { k: '給料', v: formatYen(planBreakdown.income) },
+                  { k: '貯金確保', v: `−${formatYen(planBreakdown.saving)}` },
+                  { k: '固定費確保', v: `−${formatYen(planBreakdown.fixed)}` },
+                  ...(planBreakdown.planned > 0
+                    ? [{ k: '予定支出確保', v: `−${formatYen(planBreakdown.planned)}` }]
+                    : []),
+                ].map(row => (
+                  <div key={row.k} className="flex justify-between items-baseline py-1">
+                    <span className="text-[12.5px]" style={{ color: 'var(--sub)' }}>{row.k}</span>
+                    <span className="text-[13px] font-semibold" style={{ color: 'var(--ink)', fontVariantNumeric: 'tabular-nums' }}>
+                      {row.v}
+                    </span>
+                  </div>
+                ))}
+
+                <div
+                  className="money-living flex justify-between items-baseline mt-2.5 pt-3"
+                  style={{ borderTop: '1px solid var(--line)' }}
+                >
+                  <span className="text-[13px] font-bold" style={{ color: 'var(--ink)' }}>生活費予算</span>
+                  <span
+                    className="text-2xl font-semibold font-serif-num"
+                    style={{ color: planBreakdown.living < 0 ? MONEY_DANGER : MONEY_ACCENT }}
+                  >
+                    {formatYenSigned(planBreakdown.living)}
+                  </span>
+                </div>
+
+                {plan && plan.categories.some(c => c.amount > 0) && (
+                  <div className="flex flex-wrap gap-x-3 gap-y-1.5 mt-3">
+                    {plan.categories
+                      .filter(c => c.amount > 0)
+                      .sort((a, c) => c.amount - a.amount)
+                      .slice(0, 3)
+                      .map(c => (
+                        <span key={c.id} className="text-[11px]" style={{ color: 'var(--muted)', fontVariantNumeric: 'tabular-nums' }}>
+                          <MoneyIcon name="category" /> {c.name} {formatYen(c.amount)}
+                        </span>
+                      ))}
+                    <span className="text-[11px] font-bold" style={{ color: MONEY_ACCENT }}>その他を見る →</span>
+                  </div>
+                )}
+
+                {planBreakdown.over > 0 && (
+                  <div
+                    className="mt-3 px-3.5 py-2.5 rounded-2xl text-center text-[12.5px] font-bold"
+                    style={{ background: MONEY_DANGER_BG, color: MONEY_DANGER }}
+                  >
+                    予算を {formatYen(planBreakdown.over)} オーバーしています
+                  </div>
+                )}
+              </>
+            )}
+          </Link>
+
+          {/* 次の貯金目標（タップでロードマップへ） */}
+          {goalInfo && (
+            <Link
+              href="/money/roadmap"
+              className="block card card-hover p-5 anim-fadeInUp active:scale-[0.985]"
+            >
+              <div className="flex items-center justify-between mb-2.5">
+                <p className="section-title">次の貯金目標</p>
+                <span className="text-[11px] font-bold" style={{ color: MONEY_ACCENT }}>目標へ ›</span>
+              </div>
+              <div className="flex justify-between items-baseline">
+                <span className="text-[12.5px]" style={{ color: 'var(--sub)' }}>{formatMonthLabel(goalInfo.goal.month)}</span>
+                <span
+                  className="text-[19px] font-bold font-serif-num"
+                  style={{ color: 'var(--ink)', fontVariantNumeric: 'tabular-nums' }}
+                >
+                  {formatMan(goalInfo.goal.amount)}
+                </span>
+              </div>
+              <div
+                className="h-2 rounded-[5px] overflow-hidden mt-[11px] mb-1.5"
+                style={{ background: 'var(--surface-2)' }}
+                role="img"
+                aria-label={`目標 ${formatYen(goalInfo.goal.amount)} のうち ${formatYen(goalInfo.current)} 達成`}
+              >
+                <div
+                  className="h-full rounded-[5px]"
+                  style={{ width: `${Math.min(100, Math.round(goalInfo.ratio * 100))}%`, background: MONEY_ACCENT }}
+                />
+              </div>
+              <div className="flex justify-between items-baseline">
+                <span className="text-[12.5px]" style={{ color: 'var(--sub)' }}>現在 {formatYen(goalInfo.current)}</span>
+                <span
+                  className="text-[13px] font-bold"
+                  style={{ color: 'var(--ink)', fontVariantNumeric: 'tabular-nums' }}
+                >
+                  あと {formatYen(goalInfo.remaining)}
+                </span>
+              </div>
+            </Link>
+          )}
+        </div>
         {/* これまでの記録 */}
         {history.length > 0 && (
           <div className="card p-5 anim-fadeInUp">
             <div className="flex items-center justify-between mb-1.5">
-              <p className="text-sm font-medium" style={{ color: 'var(--sub)' }}>これまでの記録</p>
+              <p className="section-title">これまでの記録</p>
               <span
                 className="text-[10px] font-bold px-2 py-[3px] rounded-full"
                 style={{ background: 'var(--surface-2)', color: 'var(--muted)' }}

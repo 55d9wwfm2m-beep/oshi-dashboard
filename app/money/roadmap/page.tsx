@@ -156,9 +156,8 @@ export default function RoadmapPage() {
 
   return (
     <div className="min-h-screen">
-      <div className="px-4 pt-8 pb-4 flex items-end justify-between gap-3">
+      <div className="money-header goal-title">
         <div className="anim-fadeIn min-w-0">
-          <p className="text-[11px] font-medium tracking-widest uppercase" style={{ color: 'var(--muted)' }}>Roadmap</p>
           <h1 className="text-xl font-semibold mt-0.5" style={{ color: 'var(--ink)', letterSpacing: '-0.02em' }}>
             30歳までのロードマップ
           </h1>
@@ -176,10 +175,7 @@ export default function RoadmapPage() {
 
       <div className="money-content px-4 space-y-4">
         {/* 次の目標 */}
-        <div
-          className="card money-goal-hero p-5 anim-fadeInUp"
-          style={{ background: `linear-gradient(168deg, ${MONEY_ACCENT_BG}, var(--surface) 62%)` }}
-        >
+        <div className="card money-goal-hero">
           {!info ? (
             <>
               <p className="text-[11.5px] font-bold tracking-widest" style={{ color: 'var(--sub)' }}>次の目標</p>
@@ -189,20 +185,12 @@ export default function RoadmapPage() {
             </>
           ) : (
             <>
-              <p className="text-[11.5px] font-bold tracking-widest" style={{ color: 'var(--sub)' }}>次の目標</p>
-              <p className="text-[13px] font-bold mt-2" style={{ color: MONEY_ACCENT }}>
-                {formatMonthLabel(info.goal.month)}まで
-              </p>
-              <p
-                className="text-[38px] leading-tight font-semibold font-serif-num mt-0.5"
-                style={{ color: 'var(--ink)', letterSpacing: '-0.02em' }}
-              >
-                {formatYen(info.goal.amount)}
-              </p>
-              <p className="text-xs mt-1" style={{ color: 'var(--muted)' }}>{info.goal.name}</p>
+              <div className="goal-head"><span>次の目標</span><span>{formatMonthLabel(info.goal.month)}まで</span></div>
+              <p className="rm-name">{info.goal.name}</p>
+              <p className="rm-target font-serif-num">{formatYen(info.goal.amount)}</p>
 
               <div
-                className="h-2.5 rounded-md overflow-hidden mt-4 mb-2"
+                className="rm-bar mb-2"
                 style={{ background: 'var(--surface-2)' }}
                 role="img"
                 aria-label={`目標 ${formatYen(info.goal.amount)} のうち ${formatYen(info.current)} 達成`}
@@ -217,11 +205,11 @@ export default function RoadmapPage() {
                 <span>{info.monthsLeft === 0 ? '今月が期限' : `残り ${info.monthsLeft}か月`}</span>
               </div>
 
-              <div className="grid grid-cols-2 gap-2.5 mt-4">
+              <div className="rm-grid">
                 {[{ k: '現在', v: info.current }, { k: 'あと', v: info.remaining }].map(cell => (
-                  <div key={cell.k} className="rounded-2xl px-2.5 py-3" style={{ background: 'var(--bg)' }}>
+                  <div key={cell.k} className="rm-cell">
                     <p className="text-[11px]" style={{ color: 'var(--sub)' }}>{cell.k}</p>
-                    <p className="text-[18px] font-bold font-serif-num mt-0.5" style={{ color: 'var(--ink)' }}>
+                    <p className="v font-serif-num mt-0.5" style={{ color: 'var(--ink)' }}>
                       {formatYen(cell.v)}
                     </p>
                   </div>
@@ -230,7 +218,7 @@ export default function RoadmapPage() {
 
               <div>
                 <span
-                  className="inline-flex items-center gap-1.5 mt-4 px-4 py-2.5 rounded-full text-[12.5px] font-bold"
+                  className="rm-pace inline-flex items-center gap-1.5"
                   style={paceStyle}
                 >
                   <MoneyIcon name={info?.pace === 'done' ? 'check' : 'roadmap'} /> {pace!.label}
@@ -238,22 +226,17 @@ export default function RoadmapPage() {
               </div>
               <p className="text-xs mt-2" style={{ color: 'var(--sub)' }}>{pace!.note}</p>
 
-              {info.remaining > 0 && (
-                <p
-                  className="mt-3.5 px-3.5 py-2.5 rounded-2xl text-[12.5px] font-semibold"
-                  style={{ background: 'var(--surface-2)', color: 'var(--ink)' }}
-                >
-                  {info.perMonth === null ? '今月中にあと' : '目標達成には、ここから月平均'}{' '}
-                  <b className="text-[15px]" style={{ fontVariantNumeric: 'tabular-nums' }}>
-                    {formatYen(info.perMonth ?? info.remaining)}
-                  </b>
-                </p>
-              )}
-              {info.monthlySaving !== null && <p className="rm-note">現在の貯金予定　月 {formatYen(info.monthlySaving)}</p>}
-              {info.remaining > 0 && info.monthlyMargin !== null && <p className="rm-note">
-                {info.monthlyMargin >= 0 ? '余裕：+' : '必要な上乗せ：+'}{formatYen(Math.abs(info.monthlyMargin))} / 月
-              </p>}
-              {info.projected !== null && <p className="rm-note">このままなら目標時点で約 {formatYen(info.projected)}</p>}
+              <div className="forecast">
+                {info.remaining > 0 && (
+                  <p><span>{info.perMonth === null ? '今月中にあと' : '達成に必要な月平均'}</span>
+                    <b>{formatYen(info.perMonth ?? info.remaining)}</b></p>
+                )}
+                {info.monthlySaving !== null && <p><span>毎月の貯金予定</span><b>{formatYen(info.monthlySaving)}</b></p>}
+                {info.remaining > 0 && info.monthlyMargin !== null && <p>
+                  <span>{info.monthlyMargin >= 0 ? '月の余裕' : '月の上乗せが必要'}</span>
+                  <b>+{formatYen(Math.abs(info.monthlyMargin))}</b></p>}
+                {info.projected !== null && <p className="projected"><span>期限時点の予想残高</span><b>約 {formatYen(info.projected)}</b></p>}
+              </div>
             </>
           )}
         </div>
@@ -268,7 +251,7 @@ export default function RoadmapPage() {
         {/* 目標の一覧（縦のタイムライン） */}
         <div className="card p-5 anim-fadeInUp">
           <div className="flex items-center justify-between mb-3.5">
-            <p className="text-sm font-medium" style={{ color: 'var(--sub)' }}>目標の一覧</p>
+            <p className="section-title">目標の一覧</p>
             <button onClick={() => openForm(null)} className="text-xs font-semibold" style={{ color: MONEY_ACCENT }}>
               ＋ 追加
             </button>

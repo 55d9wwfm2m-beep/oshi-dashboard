@@ -161,23 +161,23 @@ export default function MoneySettingsPage() {
         <div className="anim-fadeIn">
           <Link
             href="/money"
-            className="inline-flex items-center gap-1 text-xs font-medium py-1 -my-1"
+            className="back inline-flex items-center gap-1 text-xs font-medium py-1 -my-1"
             style={{ color: 'var(--muted)' }}
           >
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="w-3.5 h-3.5">
               <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
             </svg>
-            やりくり電卓へ戻る
+            ホームへ戻る
           </Link>
-          <h1 className="text-2xl font-semibold mt-1" style={{ color: 'var(--ink)' }}>固定費の設定</h1>
+          <h1 className="text-2xl font-semibold mt-1" style={{ color: 'var(--ink)' }}>設定</h1>
         </div>
         <button
           onClick={openAdd}
           aria-label="固定費を追加"
-          className="w-11 h-11 rounded-2xl flex items-center justify-center text-white text-xl shadow-md active:scale-90 transition-transform anim-fadeIn"
+          className="plusbtn"
           style={{ background: MONEY_ACCENT }}
         >
-          +
+          ＋ 固定費を追加
         </button>
       </div>
 
@@ -187,7 +187,7 @@ export default function MoneySettingsPage() {
         {/* 口座 */}
         <div className="card p-5 anim-fadeInUp">
           <div className="flex items-center justify-between mb-3.5">
-            <p className="text-sm font-medium" style={{ color: 'var(--sub)' }}>口座</p>
+            <p className="section-title">口座</p>
             <button
               onClick={() => setAccForm({ id: null, name: '', amount: '' })}
               className="text-xs font-semibold px-2 py-1.5 -my-1 rounded-lg"
@@ -372,7 +372,7 @@ export default function MoneySettingsPage() {
             </button>
           </div>
         ) : (
-          <div className="space-y-3">
+          <div className="settings-group">
             {sorted.map((cost, i) => (
               <div
                 key={cost.id}
@@ -427,7 +427,7 @@ export default function MoneySettingsPage() {
                   <button
                     onClick={() => setDeleteTarget(cost)}
                     className="text-[11px] mt-0.5 px-2 py-1.5 -my-1 rounded-lg transition-colors"
-                    style={{ color: '#D0C8C2' }}
+                    style={{ color: MONEY_DANGER }}
                     aria-label={`${cost.name}を削除`}
                   >
                     削除

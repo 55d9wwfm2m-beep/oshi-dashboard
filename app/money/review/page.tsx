@@ -146,12 +146,12 @@ export default function ReviewPage() {
 
   return (
     <div className="min-h-screen">
-      <div className="px-4 pt-8 pb-5 anim-fadeIn">
-        <Link href="/money" className="inline-flex items-center gap-1 text-xs font-medium py-1 -my-1" style={{ color: 'var(--muted)' }}>
+      <div className="money-header">
+        <Link href="/money" className="back inline-flex items-center gap-1 text-xs font-medium py-1 -my-1" style={{ color: 'var(--muted)' }}>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="w-3.5 h-3.5">
             <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
           </svg>
-          やりくり電卓へ戻る
+          ホームへ戻る
         </Link>
         <h1 className="text-2xl font-semibold mt-1" style={{ color: 'var(--ink)' }}>振り返り</h1>
       </div>
@@ -159,7 +159,7 @@ export default function ReviewPage() {
       <MoneyTabs />
 
       {/* 月を選ぶ */}
-      <div className="flex gap-1.5 overflow-x-auto px-4 pb-1 mb-3.5" role="group" aria-label="月を選ぶ">
+      <div className="months flex gap-1.5 overflow-x-auto px-4 pb-1 mb-3.5" role="group" aria-label="月を選ぶ">
         {months.map(m => (
           <button
             key={m}
@@ -176,7 +176,7 @@ export default function ReviewPage() {
       <div className="money-content px-4 space-y-4">
         {/* まとめ */}
         <div className="card p-5 anim-fadeInUp">
-          <p className="text-sm font-medium mb-1" style={{ color: 'var(--sub)' }}>
+          <p className="section-title mb-1" style={{ color: 'var(--sub)' }}>
             {formatMonthLabel(month)}のまとめ
           </p>
           <p className="text-[11px] mb-2" style={{ color: 'var(--muted)' }}>
@@ -190,10 +190,10 @@ export default function ReviewPage() {
             lines.map((l, i) => (
               <div
                 key={`${l.label}-${i}`}
-                className="flex gap-2.5 py-2.5"
+                className={`review-line flex ${l.tone}`}
                 style={{ borderBottom: i === lines.length - 1 ? 'none' : '1px solid var(--line)' }}
               >
-                <span className="text-base leading-snug shrink-0" aria-hidden="true"><MoneyIcon name="category" /></span>
+                <span className="review-emoji shrink-0" aria-hidden="true"><MoneyIcon name={l.tone === 'good' ? 'check' : l.tone === 'warn' ? 'info' : 'review'} /></span>
                 <div>
                   <p className="text-[13px] font-bold" style={{ color: 'var(--ink)' }}>{l.label}</p>
                   <p
@@ -213,7 +213,7 @@ export default function ReviewPage() {
 
         {/* カテゴリー別（メーター） */}
         <div className="card p-5 anim-fadeInUp">
-          <p className="text-sm font-medium" style={{ color: 'var(--sub)' }}>生活費の使いみち</p>
+          <p className="section-title">生活費の使いみち</p>
           <p className="text-[11px] mb-2" style={{ color: 'var(--muted)' }}>バーは予算に対して使った割合です</p>
           {catRows.length === 0 ? (
             <p className="text-xs text-center py-2.5" style={{ color: 'var(--muted)' }}>まだ支出の記録がありません</p>
@@ -265,33 +265,16 @@ export default function ReviewPage() {
 
         {/* 月ごとの生活費（単一系列） */}
         <div className="card p-5 anim-fadeInUp">
-          <p className="text-sm font-medium" style={{ color: 'var(--sub)' }}>月ごとの生活費</p>
+          <p className="section-title">月ごとの生活費</p>
           <p className="text-[11px] mb-1" style={{ color: 'var(--muted)' }}>
             {trend.some(t => t.value > 0) ? '記録した支出の合計です' : 'まだ支出の記録がありません'}
           </p>
-          <div className="flex items-end gap-2 h-[132px] pt-1.5">
+          <div className="chart">
             {trend.map(t => (
-              <div key={t.month} className="flex-1 min-w-0 h-full flex flex-col items-center justify-end">
-                {t.value > 0 && (
-                  <span className="text-[9.5px] mb-1 whitespace-nowrap" style={{ color: 'var(--sub)', fontVariantNumeric: 'tabular-nums' }}>
-                    {formatYen(t.value)}
-                  </span>
-                )}
-                <div
-                  className="w-full max-w-[34px] rounded-t"
-                  style={{
-                    height: Math.max(3, Math.round((t.value / trendMax) * 92)),
-                    background: t.month === month ? 'var(--safe)' : t.value === 0 ? 'var(--surface-2)' : MONEY_ACCENT,
-                  }}
-                />
-              </div>
-            ))}
-          </div>
-          <div className="h-px" style={{ background: 'var(--line)' }} aria-hidden="true" />
-          <div className="flex gap-2 pt-1.5">
-            {trend.map(t => (
-              <div key={t.month} className="flex-1 min-w-0 text-center">
-                <span className="text-[10px]" style={{ color: 'var(--muted)' }}>{parseInt(t.month.split('-')[1], 10)}月</span>
+              <div key={t.month} className={`chart-row${t.month === month ? ' is-current' : ''}`}>
+                <span>{formatMonthLabel(t.month)}{t.month === month && '・選択中'}</span>
+                <b>{formatYen(t.value)}</b>
+                <div className="meter" aria-hidden="true"><i style={{ width: `${t.value / trendMax * 100}%` }} /></div>
               </div>
             ))}
           </div>
@@ -300,7 +283,7 @@ export default function ReviewPage() {
         {/* 支出の記録 */}
         <div className="card p-5 anim-fadeInUp">
           <div className="flex items-center justify-between mb-2.5">
-            <p className="text-sm font-medium" style={{ color: 'var(--sub)' }}>支出の記録</p>
+            <p className="section-title">支出の記録</p>
             <button
               onClick={() => { setEditing(null); setSheetOpen(true); }}
               className="text-xs font-semibold"
